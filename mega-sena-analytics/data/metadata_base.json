@@ -1,0 +1,81 @@
+{
+  "modo_base": "completa_concurso_a_concurso",
+  "ultima_atualizacao": "2026-12-29T19:57:23",
+  "pesquisa_previa_sha256": "83509c7803ed21f6b2eac1bc5f279564d0eda924b36694b9d979a31f6c39f17c",
+  "historico_original_sha256": "4165e13f34ffa9cc6725ae6867000dcd0207da639814afd2eaa3897a7946dc94",
+  "historico_tratado_sha256": "21db52d1fc21b5f80bf01c1a5cb6e725002493523c73e32c8ae4c96dd6969981",
+  "total_concursos_referencia": 3099,
+  "auditoria": {
+    "valido": true,
+    "modo": "completa_concurso_a_concurso",
+    "n_registros": 3099,
+    "concurso_min": 1,
+    "concurso_max": 3099,
+    "concursos_ausentes": 0,
+    "duplicados": 0,
+    "dezenas_invalidas": 0,
+    "divergencias_pesquisa_previa": [
+      {
+        "dezena": 22,
+        "oficial_recalculado": 281,
+        "pesquisa_previa": 282,
+        "diferenca": -1
+      },
+      {
+        "dezena": 30,
+        "oficial_recalculado": 332,
+        "pesquisa_previa": 331,
+        "diferenca": 1
+      },
+      {
+        "dezena": 36,
+        "oficial_recalculado": 317,
+        "pesquisa_previa": 318,
+        "diferenca": -1
+      },
+      {
+        "dezena": 41,
+        "oficial_recalculado": 316,
+        "pesquisa_previa": 315,
+        "diferenca": 1
+      },
+      {
+        "dezena": 44,
+        "oficial_recalculado": 327,
+        "pesquisa_previa": 328,
+        "diferenca": -1
+      },
+      {
+        "dezena": 46,
+        "oficial_recalculado": 322,
+        "pesquisa_previa": 321,
+        "diferenca": 1
+      },
+      {
+        "dezena": 50,
+        "oficial_recalculado": 301,
+        "pesquisa_previa": 302,
+        "diferenca": -1
+      },
+      {
+        "dezena": 59,
+        "oficial_recalculado": 297,
+        "pesquisa_previa": 296,
+        "diferenca": 1
+      }
+    ],
+    "erros": [],
+    "avisos": [
+      "Encontradas 8 divergências entre a base recalculada (1–3099) e a tabela secundária da pesquisa prévia."
+    ],
+    "validado_em": "2026-12-29T19:57:23"
+  },
+  "fontes": [
+    "CAIXA — Loterias (https://loterias.caixa.gov.br/Paginas/mega-sena.aspx)",
+    "CAIXA — Comunicados Importantes (https://www.caixa.gov.br/loterias/comunicados-importantes/Paginas/default.aspx)",
+    "Arquivo Mega — Histórico 1 a 3099 (https://arquivomega.com.br/megasena/concursos)",
+    "LotoGestão — Dados Abertos (https://lotogestao.com.br/dados-abertos/)",
+    "IA da Loteria — Frequências após concurso 3099 (https://www.iadaloteria.com.br/estatisticas/mega-sena/numeros-mais-sorteados)"
+  ],
+  "nota_transparencia": "Base completa concurso a concurso validada."
+}

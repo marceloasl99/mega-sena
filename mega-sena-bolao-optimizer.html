@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mega-Sena &amp; Bolão Optimizer — Simulador, Exportação e Guia Prático</title>
+<style>
+  :root {
+    --bg: #0b1117;
+    --surface: #121b24;
+    --surface2: #182431;
+    --surface3: #1f2e3e;
+    --border: #26384b;
+    --text: #eaf1f8;
+    --muted: #8ea5bc;
+    --emerald: #10b981;
+    --emerald-d: #059669;
+    --gold: #f5b942;
+    --gold-d: #d99b1e;
+    --blue: #3b82f6;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --radius: 10px;
+    --shadow: 0 4px 16px rgba(0,0,0,0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f6f9;
+    --surface: #ffffff;
+    --surface2: #f8fafc;
+    --surface3: #edf2f7;
+    --border: #d5dfe9;
+    --text: #111827;
+    --muted: #526377;
+    --emerald: #059669;
+    --emerald-d: #047857;
+    --gold: #b45309;
+    --gold-d: #92400e;
+    --blue: #2563eb;
+    --red: #dc2626;
+    --amber: #d97706;
+    --shadow: 0 2px 10px rgba(15,23,42,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num, .kpi-val, td.r, th.r { font-variant-numeric: tabular-nums; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ===== HEADER COMPACTO ===== */
+  .topbar {
+    background: linear-gradient(135deg, #0b3b2c 0%, #102a38 60%, #0d1620 100%);
+    color: #f3f8fc;
+    border-bottom: 2px solid var(--gold);
+    padding: 10px 16px;
+  }
+  .topbar-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--emerald), #047857);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: #fff;
+    box-shadow: 0 2px 8px rgba(16,185,129,0.35);
+    flex-shrink: 0;
+  }
+  .brand h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
+  .brand h1 span { color: #f5b942; }
+  .brand small { display: block; font-size: 0.74rem; color: #a7c0d6; }
+  .top-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cd-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(245,185,66,0.14); border: 1px solid rgba(245,185,66,0.45);
+    color: #fde68a; padding: 4px 10px; border-radius: 999px;
+    font-size: 0.76rem; font-weight: 700;
+  }
+  .icon-btn {
+    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.18);
+    color: #fff; padding: 5px 10px; border-radius: 8px; font-size: 0.78rem;
+    font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: 0.15s;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.18); }
+
+  /* ===== NAVEGAÇÃO 100% VISÍVEL (DESKTOP + MOBILE) ===== */
+  .nav-wrap {
+    position: sticky; top: 0; z-index: 60;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .nav-inner {
+    max-width: 1320px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; gap: 4px;
+    padding: 6px 12px;
+  }
+  .nav-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { color: var(--text); background: var(--surface2); }
+  .nav-btn.active {
+    background: rgba(16,185,129,0.15);
+    border-color: var(--emerald);
+    color: var(--emerald);
+  }
+
+  /* ===== LAYOUT PRINCIPAL ===== */
+  main { max-width: 1320px; margin: 0 auto; padding: 14px 12px 48px; }
+  .tab { display: none; animation: fadeIn 0.18s ease; }
+  .tab.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .panel-title {
+    font-size: 0.96rem; font-weight: 800; color: var(--text);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tag {
+    font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface3); color: var(--muted); border: 1px solid var(--border);
+  }
+  .tag.ok { background: rgba(16,185,129,0.15); color: var(--emerald); border-color: rgba(16,185,129,0.4); }
+  .tag.warn { background: rgba(245,158,11,0.15); color: var(--amber); border-color: rgba(245,158,11,0.4); }
+  .tag.bad { background: rgba(239,68,68,0.15); color: var(--red); border-color: rgba(239,68,68,0.4); }
+
+  /* ===== PRESETS & FORMULÁRIOS COMPACTOS ===== */
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+  .presets span { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-right: 2px; }
+  .chip {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+    cursor: pointer; transition: 0.15s;
+  }
+  .chip:hover, .chip.active { border-color: var(--emerald); color: var(--emerald); background: rgba(16,185,129,0.12); }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    gap: 8px;
+    align-items: end;
+  }
+  .field label {
+    display: block; font-size: 0.73rem; font-weight: 700; color: var(--muted);
+    margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  .field input, .field select {
+    width: 100%; background: var(--surface2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 7px 9px; font-size: 0.86rem; font-weight: 600;
+  }
+  .field input:focus, .field select:focus { outline: 2px solid var(--emerald); border-color: var(--emerald); }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: 10px; }
+  .btn {
+    border: 1px solid transparent; border-radius: 8px; padding: 7px 13px;
+    font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; transition: 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--emerald); color: #052e16; }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-gold { background: var(--gold); color: #1c1300; }
+  .btn-gold:hover { filter: brightness(1.08); }
+  .btn-sec { background: var(--surface2); color: var(--text); border-color: var(--border); }
+  .btn-sec:hover { border-color: var(--emerald); color: var(--emerald); }
+  .btn-danger { background: rgba(239,68,68,0.14); color: var(--red); border-color: rgba(239,68,68,0.35); }
+  .btn-danger:hover { background: rgba(239,68,68,0.24); }
+  .btn-sm { padding: 4px 8px; font-size: 0.74rem; border-radius: 6px; }
+
+  /* ===== KPI STRIP ===== */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .kpi {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 9px; padding: 9px 11px;
+  }
+  .kpi-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+  .kpi-val { font-size: 1.15rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+  .kpi-val.gold { color: var(--gold); }
+  .kpi-val.em { color: var(--emerald); }
+  .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+
+  /* ===== ALERTAS COMPACTOS ===== */
+  .callout {
+    border-radius: 8px; padding: 9px 12px; font-size: 0.82rem; margin: 8px 0;
+    border-left: 3px solid var(--blue); background: rgba(59,130,246,0.1);
+  }
+  .callout.warn { border-left-color: var(--amber); background: rgba(245,158,11,0.11); }
+  .callout.ok { border-left-color: var(--emerald); background: rgba(16,185,129,0.11); }
+  .callout.bad { border-left-color: var(--red); background: rgba(239,68,68,0.12); }
+
+  /* ===== TABELAS COMPACTAS ===== */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+  th {
+    background: var(--surface2); color: var(--muted); text-align: left;
+    padding: 7px 8px; font-size: 0.72rem; text-transform: uppercase;
+    letter-spacing: 0.03em; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--surface2); }
+  th.r, td.r { text-align: right; }
+  th.c, td.c { text-align: center; }
+  tr.row-hl td { background: rgba(16,185,129,0.09); }
+
+  /* ===== BOLAS / JOGOS ===== */
+  .bets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+    gap: 8px;
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .bet-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 6px;
+    transition: border-color 0.15s;
+  }
+  .bet-card.locked { border-color: var(--gold); background: rgba(245,185,66,0.06); }
+  .bet-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.75rem; }
+  .bet-id { font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 5px; }
+  .bet-actions { display: flex; gap: 3px; }
+  .bet-actions button {
+    background: var(--surface3); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 5px; padding: 2px 6px; font-size: 0.72rem; cursor: pointer;
+  }
+  .bet-actions button:hover { color: var(--text); border-color: var(--emerald); }
+  .balls { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ball {
+    width: 27px; height: 27px; border-radius: 50%;
+    background: linear-gradient(145deg, #10b981, #047857);
+    color: #fff; font-weight: 800; font-size: 0.77rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.28);
+  }
+  .ball.hot { background: linear-gradient(145deg, #f59e0b, #b45309); }
+  .ball.cold { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
+
+  /* ===== VOLANTE INTERATIVO 6x10 ===== */
+  .volante {
+    display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px;
+    margin: 10px 0;
+  }
+  .v-num {
+    aspect-ratio: 1 / 1; max-height: 40px;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text);
+    font-weight: 800; font-size: 0.82rem; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; transition: 0.12s;
+  }
+  .v-num:hover { border-color: var(--emerald); }
+  .v-num.sel {
+    background: var(--emerald); color: #052e16; border-color: var(--emerald);
+    transform: scale(1.04); box-shadow: 0 2px 8px rgba(16,185,129,0.4);
+  }
+  .v-num .dot {
+    font-size: 0.56rem; line-height: 1; opacity: 0.85; font-weight: 700;
+  }
+
+  /* ===== HEATMAP 6x10 ===== */
+  .heatmap { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+  .hm-cell {
+    border-radius: 6px; padding: 6px 2px; text-align: center;
+    border: 1px solid rgba(255,255,255,0.08); font-size: 0.75rem;
+  }
+  .hm-cell strong { display: block; font-size: 0.85rem; }
+  .hm-cell span { font-size: 0.66rem; opacity: 0.9; }
+
+  /* ===== PASSO A PASSO ===== */
+  .guide-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .steps { list-style: none; counter-reset: st; display: grid; gap: 8px; }
+  .steps li {
+    counter-increment: st; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 9px; padding: 10px 12px 10px 44px; position: relative; font-size: 0.84rem;
+  }
+  .steps li::before {
+    content: counter(st); position: absolute; left: 11px; top: 10px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--gold); color: #1c1300; font-weight: 800; font-size: 0.78rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steps li strong { color: var(--text); }
+
+  /* ===== GRID 2 COLUNAS ===== */
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+
+  /* ===== MODAL & TOAST ===== */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 200;
+    display: none; align-items: center; justify-content: center; padding: 12px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    max-width: 560px; width: 100%; max-height: 92vh; overflow-y: auto;
+    padding: 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; z-index: 300;
+    background: var(--emerald); color: #052e16; font-weight: 800;
+    padding: 9px 14px; border-radius: 9px; font-size: 0.82rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    opacity: 0; transform: translateY(12px); pointer-events: none; transition: 0.2s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .saved-list { display: grid; gap: 8px; margin-top: 8px; }
+  .saved-item {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+  .canvas-box { width: 100%; height: 220px; position: relative; }
+  .canvas-box canvas { width: 100%; height: 100%; display: block; }
+
+  .small { font-size: 0.77rem; color: var(--muted); }
+  footer {
+    max-width: 1320px; margin: 16px auto 0; padding: 14px 12px;
+    border-top: 1px solid var(--border); color: var(--muted); font-size: 0.76rem;
+    text-align: center;
+  }
+
+  /* ===== IMPRESSÃO / SALVAR PDF LIMPO ===== */
+  #printSheet { display: none; }
+  @media print {
+    body { background: #fff !important; color: #000 !important; font-size: 11px; }
+    .topbar, .nav-wrap, main, footer, .modal-bg, .toast { display: none !important; }
+    #printSheet { display: block !important; padding: 10px; }
+    #printSheet h2 { font-size: 16px; margin-bottom: 4px; color: #000; }
+    #printSheet h3 { font-size: 13px; margin: 12px 0 6px; border-bottom: 1px solid #333; padding-bottom: 2px; }
+    #printSheet table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+    #printSheet th, #printSheet td { border: 1px solid #666; padding: 4px 6px; color: #000; background: #fff; }
+    .p-games { columns: 2; column-gap: 16px; }
+    .p-game { break-inside: avoid; padding: 3px 0; font-family: monospace; font-size: 12px; border-bottom: 1px dotted #aaa; }
+  }
+
+  @media (max-width: 680px) {
+    .nav-btn { font-size: 0.76rem; padding: 6px 6px; flex: 1 1 30%; }
+    .volante, .heatmap { grid-template-columns: repeat(6, 1fr); }
+    .bets-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== HEADER COMPACTO ==================== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">🍀</div>
+      <div>
+        <h1>Mega-Sena &amp; <span>Bolão Optimizer</span></h1>
+        <small>Base auditada: 3.099 concursos (até 15/12/2026) · Aposta simples R$ 6,00</small>
+      </div>
+    </div>
+    <div class="top-meta">
+      <div class="cd-pill" id="cdPill">⏳ Virada 3100: calculando...</div>
+      <button class="icon-btn" onclick="openSavedModal()">💾 Salvos (<span id="savedCount">0</span>)</button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">☀️ Claro</button>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== NAVEGAÇÃO COMPACTA ==================== -->
+<nav class="nav-wrap" aria-label="Navegação principal">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-tab="simular" onclick="switchTab('simular')">🎲 Simular &amp; Gerar</button>
+    <button class="nav-btn" data-tab="bolao" onclick="switchTab('bolao')">👥 Bolão &amp; Divisão</button>
+    <button class="nav-btn" data-tab="guia" onclick="switchTab('guia')">📝 Como Apostar</button>
+    <button class="nav-btn" data-tab="estatistica" onclick="switchTab('estatistica')">📊 Estatística &amp; MC</button>
+    <button class="nav-btn" data-tab="modalidades" onclick="switchTab('modalidades')">📐 Modalidades (6–20)</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ========================================================================= -->
+<!-- ABA 1: SIMULAR, GERAR, EDITAR E EXPORTAR                                  -->
+<!-- ========================================================================= -->
+<section id="tab-simular" class="tab active">
+
+  <!-- Configuração Compacta -->
+  <div class="panel">
+    <div class="presets">
+      <span>Atalhos:</span>
+      <button class="chip" onclick="applyPreset(60, 1, this)">R$ 60 · Individual</button>
+      <button class="chip" onclick="applyPreset(100, 2, this)">R$ 100 · 2 pessoas</button>
+      <button class="chip active" onclick="applyPreset(200, 4, this)">R$ 200 · 4 pessoas</button>
+      <button class="chip" onclick="applyPreset(300, 6, this)">R$ 300 · 6 pessoas</button>
+      <button class="chip" onclick="applyPreset(500, 10, this)">R$ 500 · 10 pessoas</button>
+      <button class="chip" onclick="applyPreset(1000, 10, this)">R$ 1.000 · 10 pessoas</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Orçamento Total (R$)</label>
+        <input type="number" id="inOrc" value="200" min="6" step="1" onchange="onConfigChange()">
+      </div>
+      <div class="field">
+        <label>Participantes</label>
+        <input type="number" id="inPart" value="4" min="1" max="100" step="1" onchange="onConfigChange()">
+      </div>
+      <div class="field">
+        <label>Reserva (R$)</label>
+        <input type="number" id="inReserva" value="0" min="0" step="1" onchange="onConfigChange()">
+      </div>
+      <div class="field">
+        <label>Tarifa Lotérica (%)</label>
+        <input type="number" id="inTaxa" value="0" min="0" max="35" step="1" title="0% se organizado pelo grupo no balcão; até 35% em bolões prontos" onchange="onConfigChange()">
+      </div>
+      <div class="field">
+        <label>Composição</label>
+        <select id="inComp" onchange="onCompChange()">
+          <option value="auto6" selected>Somente 6 dez. (Máx. jogos)</option>
+          <option value="8mais6">1× 8 dez. + simples</option>
+          <option value="so7">Somente 7 dez.</option>
+          <option value="mista76">Mista (7 dez. + simples)</option>
+          <option value="9mais6">1× 9 dez. + simples</option>
+          <option value="custom">Personalizada</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Estratégia</label>
+        <select id="inEst" onchange="gerarCarteira(false)">
+          <option value="otimizada" selected>6 · Otimização Combinatória</option>
+          <option value="diversificada">5 · Diversificação (60 dez.)</option>
+          <option value="mista">4 · Mista (Quentes/Médias/Frias)</option>
+          <option value="historica">2 · Histórico Completo</option>
+          <option value="recente">3 · Histórico Recente (100/12m)</option>
+          <option value="aleatoria">1 · Aleatória (Surpresinha)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Semente (Seed)</label>
+        <input type="number" id="inSeed" value="42" min="1" max="999999" onchange="gerarCarteira(false)">
+      </div>
+    </div>
+
+    <!-- Plano personalizado (oculto por padrão) -->
+    <div id="customPlanBox" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+      <div class="form-grid">
+        <div class="field"><label>Jogos de 6 dez. (R$ 6)</label><input type="number" id="c6" value="33" min="0" max="500" onchange="gerarCarteira(false)"></div>
+        <div class="field"><label>Jogos de 7 dez. (R$ 42)</label><input type="number" id="c7" value="0" min="0" max="100" onchange="gerarCarteira(false)"></div>
+        <div class="field"><label>Jogos de 8 dez. (R$ 168)</label><input type="number" id="c8" value="0" min="0" max="50" onchange="gerarCarteira(false)"></div>
+        <div class="field"><label>Jogos de 9 dez. (R$ 504)</label><input type="number" id="c9" value="0" min="0" max="20" onchange="gerarCarteira(false)"></div>
+        <div class="field"><label>Jogos de 10 dez. (R$ 1.260)</label><input type="number" id="c10" value="0" min="0" max="10" onchange="gerarCarteira(false)"></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="novaSementeEGerar()">🎲 Novos Números</button>
+      <button class="btn btn-sec" onclick="openPickerModal(-1)">➕ Adicionar Jogo Manual</button>
+      <button class="btn btn-gold" onclick="salvarNoNavegador()">💾 Salvar Simulação</button>
+      <button class="btn btn-sec" onclick="copiarWhatsApp()">📋 Copiar p/ WhatsApp</button>
+      <button class="btn btn-sec" onclick="exportTXT()">📄 TXT (Volante)</button>
+      <button class="btn btn-sec" onclick="exportCSVJogos()">📥 CSV</button>
+      <button class="btn btn-sec" onclick="imprimirCarteira()">🖨️ Imprimir / PDF</button>
+      <button class="btn btn-sec" onclick="exportJSON()">📦 Exportar JSON</button>
+      <label class="btn btn-sec" style="margin:0;">📂 Importar JSON<input type="file" id="importJsonFile" accept=".json" style="display:none" onchange="importJSON(event)"></label>
+    </div>
+  </div>
+
+  <!-- KPI Strip -->
+  <div class="kpi-strip" id="kpiStrip"></div>
+
+  <!-- Carteira de Jogos Gerados -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">
+        🎯 Sua Carteira de Apostas
+        <span class="tag ok" id="carteiraTag">33 jogos · 0 repetidos</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <label class="small" style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="chkColorFreq" onchange="renderCarteira()"> Colorir quentes/frias
+        </label>
+        <button class="btn btn-sec btn-sm" onclick="switchTab('bolao')">👥 Ver Recibos CAIXA &amp; Divisão →</button>
+      </div>
+    </div>
+    <div id="carteiraAlert"></div>
+    <div class="bets-grid" id="betsGrid"></div>
+    <div class="small" style="margin-top:8px;">
+      Dica: clique em <strong>🔒</strong> para travar um jogo favorito ao sortear novos números, ou em <strong>✏️</strong> para ajustar dezenas manualmente no volante 01–60.
+    </div>
+  </div>
+
+  <!-- Comparador "Qual a melhor composição?" -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">🧭 Qual a melhor composição para este orçamento? <span class="tag">Clique em "Aplicar" para testar</span></div>
+    </div>
+    <div class="callout ok" id="recVeredito"></div>
+    <div class="table-wrap">
+      <table id="recTable">
+        <thead>
+          <tr>
+            <th>Cenário</th>
+            <th>Composição</th>
+            <th class="r">Custo</th>
+            <th class="r">Saldo</th>
+            <th class="r">Jogos</th>
+            <th class="r">Comb. Únicas</th>
+            <th class="r">Chance de Sena</th>
+            <th>Prêmios Menores &amp; Registro</th>
+            <th class="c">Ação</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- ABA 2: BOLÃO, RECIBOS OFICIAIS CAIXA E DIVISÃO ENTRE PESSOAS              -->
+<!-- ========================================================================= -->
+<section id="tab-bolao" class="tab">
+
+  <!-- Recibos Oficiais CAIXA -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">🧾 Plano de Recibos Oficiais — Bolão CAIXA <span class="tag ok" id="caixaStatusTag">Compatível</span></div>
+      <div class="btn-row" style="margin:0;">
+        <button class="btn btn-gold btn-sm" onclick="copiarWhatsApp()">📋 Copiar Resumo p/ Grupo (WhatsApp)</button>
+        <button class="btn btn-sec btn-sm" onclick="imprimirCarteira()">🖨️ Imprimir Folha de Registro</button>
+      </div>
+    </div>
+    <div id="bolaoAvisos"></div>
+    <div class="table-wrap">
+      <table id="recibosTable">
+        <thead>
+          <tr>
+            <th class="c">Feito?</th>
+            <th>Recibo</th>
+            <th>Modalidade</th>
+            <th>Jogos no Recibo</th>
+            <th class="r">Qtd.</th>
+            <th class="r">Valor Bolão</th>
+            <th class="r">Cotas</th>
+            <th class="r">Valor/Cota</th>
+            <th class="r">Cota c/ Tarifa</th>
+            <th class="c">Regra CAIXA</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="small" style="margin-top:8px;">
+      <strong>Limites oficiais CAIXA (6 dezenas):</strong> mínimo R$ 18,00 e máximo R$ 60,00 por recibo · máx. 10 apostas/recibo (mesma qtd. de dezenas no recibo) · cota mínima R$ 7,00 · de 2 a 8 cotas por recibo · tarifa de até 35% apenas em bolões prontos de lotérica ou canal online.
+    </div>
+  </div>
+
+  <!-- Gestão de Participantes e Rateio -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">👥 Divisão entre Participantes &amp; Simulador de Prêmio</div>
+      <div class="btn-row" style="margin:0;">
+        <button class="btn btn-sec btn-sm" onclick="igualarParticipantes()">⚖️ Dividir Igualmente</button>
+        <button class="btn btn-primary btn-sm" onclick="addParticipante()">➕ Participante</button>
+        <button class="btn btn-sec btn-sm" onclick="exportCSVParticipantes()">📥 Exportar Rateio CSV</button>
+      </div>
+    </div>
+
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="field"><label>Prêmio Sena Simulado (R$)</label><input type="number" id="prSena" value="1000000000" step="10000000" onchange="renderParticipantes()"></div>
+      <div class="field"><label>Prêmio Quina Simulado (R$)</label><input type="number" id="prQuina" value="50000" step="5000" onchange="renderParticipantes()"></div>
+      <div class="field"><label>Prêmio Quadra Simulado (R$)</label><input type="number" id="prQuadra" value="1000" step="100" onchange="renderParticipantes()"></div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="partTable">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th class="r">Contribuição (R$)</th>
+            <th class="r">Cotas</th>
+            <th class="r">% Participação</th>
+            <th class="r">Custo Efetivo</th>
+            <th class="r">Troco / Saldo</th>
+            <th class="r">Se ganhar Sena</th>
+            <th class="r">Quina / Quadra</th>
+            <th class="c">Remover</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Comparação de Formas de Organização + CPF -->
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-title" style="margin-bottom:8px;">🏛️ Bolão Oficial vs. Grupo Informal vs. Individual</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Formato</th><th>Comprovante &amp; Segurança</th><th>Quando usar</th></tr></thead>
+          <tbody>
+            <tr class="row-hl">
+              <td><strong>1. Bolão Oficial CAIXA</strong><br><span class="tag ok">Recomendado</span></td>
+              <td>Cada pessoa recebe <strong>recibo oficial da própria cota</strong> e resgata o prêmio sozinha na CAIXA.</td>
+              <td>Sempre que houver 2+ pessoas. Sem risco jurídico de rateio informal.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Grupo Informal</strong><br><span class="tag warn">Risco jurídico</span></td>
+              <td>Apenas 1 bilhete em nome de 1 portador. Exige acordo escrito + foto + comprovantes Pix.</td>
+              <td>Apenas se quiser misturar modalidades ou ultrapassar limites sem dividir recibos (não recomendado p/ prêmios altos).</td>
+            </tr>
+            <tr>
+              <td><strong>3. Aposta Individual</strong><br><span class="tag">1 pessoa</span></td>
+              <td>Bilhete único vinculado ao CPF/portador individual.</td>
+              <td>Quando estiver jogando sozinho.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title" style="margin-bottom:8px;">🪪 Regra do CPF no Bolão (Presencial vs. Online)</div>
+      <ul class="steps">
+        <li><strong>Na Lotérica (Bolão Presencial):</strong> não é obrigatório cadastrar o CPF de cada amigo no caixa. O atendente emite <strong>1 recibo oficial por cota</strong>. Cada participante guarda o seu recibo e <strong>escreve Nome Completo + CPF no verso</strong> imediatamente.</li>
+        <li><strong>No App / Site CAIXA (Cotas Digitais):</strong> cada cota comprada fica <strong>vinculada ao CPF da conta que pagou</strong>. Para 4 amigos terem proteção individual online, cada um deve comprar sua própria cota logado no próprio CPF.</li>
+        <li><strong>Atenção à Tarifa de Serviço:</strong> bolões montados pelo próprio grupo com volantes preenchidos no balcão da lotérica costumam sair pelo valor facial (confirme no caixa); bolões prontos da lotérica ou do portal online podem cobrar até <strong>35% de tarifa</strong> sobre a cota.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- ABA 3: COMO APOSTAR (PASSO A PASSO COMPLETO)                              -->
+<!-- ========================================================================= -->
+<section id="tab-guia" class="tab">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">📝 Guia Prático: Como Fazer e Registrar Suas Apostas</div>
+      <span class="tag warn">Mega da Virada 3100: Individual até 31/12 22h · Cotas digitais até 01/01 9h · Sorteio 01/01 11h</span>
+    </div>
+
+    <div class="guide-tabs">
+      <button class="chip active" id="gBtn1" onclick="showGuide(1)">🏪 1. Bolão Oficial na Lotérica (Grupo)</button>
+      <button class="chip" id="gBtn2" onclick="showGuide(2)">📱 2. Apostar Online (App / Site CAIXA)</button>
+      <button class="chip" id="gBtn3" onclick="showGuide(3)">🏆 3. Conferência, Resgate e Segurança</button>
+    </div>
+
+    <!-- Guia 1: Lotérica -->
+    <div id="guide-1">
+      <div class="callout ok">
+        <strong>Por que este é o melhor caminho para bolões personalizados?</strong> No balcão da lotérica você registra exatamente os números gerados aqui, divide em recibos oficiais de até 10 jogos, e cada participante sai com seu próprio recibo oficial da CAIXA — sem depender de ninguém para sacar.
+      </div>
+      <ol class="steps">
+        <li><strong>Gere e salve seus números na Aba 1:</strong> defina o orçamento (ex.: R$ 200 para 4 pessoas → 33 jogos simples de R$ 6 = R$ 198), clique em <strong>💾 Salvar Simulação</strong> e em <strong>🖨️ Imprimir / PDF</strong> ou <strong>📄 TXT (Volante)</strong>.</li>
+        <li><strong>Separe em lotes de até 10 jogos (mesma modalidade):</strong> a CAIXA limita cada recibo de Bolão a <strong>10 apostas com a mesma quantidade de dezenas</strong>. Na Aba <em>Bolão &amp; Divisão</em> o sistema já agrupou seus jogos (ex.: 9 + 9 + 9 + 6 jogos em 4 recibos).</li>
+        <li><strong>Preencha os volantes físicos de Mega-Sena:</strong> cada volante de papel tem 3 quadros de 60 números. Para o Bolão 1 (9 jogos), você preencherá 3 volantes (3 jogos em cada) e marcará no campo <strong>"Bolão"</strong> a quantidade de cotas (ex.: <code>04</code>). Repita para os demais bolões.</li>
+        <li><strong>No caixa da lotérica, fale exatamente:</strong> <em>"Quero registrar estes volantes como Bolão Oficial CAIXA em [4] cotas, separados nestes [4] recibos."</em> Antes de pagar, confirme se há cobrança de tarifa de serviço.</li>
+        <li><strong>Confira e distribua os comprovantes:</strong> para 4 bolões × 4 cotas, o caixa emitirá <strong>16 recibos individuais</strong> (4 recibos diferentes para cada pessoa). Confira o número do concurso (<code>3100</code> para Mega da Virada) e as dezenas impressas.</li>
+        <li><strong>Proteja o bilhete na hora:</strong> cada participante deve preencher <strong>Nome Completo, CPF e assinatura no verso</strong> dos seus recibos (isso torna o bilhete nominal e intransferível em caso de perda) e tirar uma foto nítida como backup.</li>
+      </ol>
+    </div>
+
+    <!-- Guia 2: Online -->
+    <div id="guide-2" style="display:none;">
+      <div class="callout">
+        <strong>Atenção para apostas online:</strong> o site/app oficial da CAIXA permite registrar apostas individuais com seus números escolhidos e comprar cotas de bolões prontos da CAIXA, mas <strong>não</strong> permite criar um bolão personalizado para dividir entre vários CPFs automaticamente. Se quiser jogar online com seus números em grupo, lembre que o bilhete fica vinculado ao CPF de quem pagou.
+      </div>
+      <ol class="steps">
+        <li><strong>Acesse apenas canais oficiais:</strong> baixe o app <strong>Loterias CAIXA</strong> (Google Play / App Store) ou acesse <a href="https://loteriasonline.caixa.gov.br" target="_blank" rel="noopener">loteriasonline.caixa.gov.br</a>. Nunca digite dados nem pague apostas em sites de terceiros.</li>
+        <li><strong>Faça login com seu CPF:</strong> clique em <em>Entrar</em> (ou <em>Cadastre-se</em> se for o primeiro acesso; obrigatório ser maior de 18 anos). O login é único para o app e para o portal web.</li>
+        <li><strong>Selecione Mega-Sena → Concurso 3100 (Mega da Virada):</strong> verifique no topo da tela se está marcando o concurso correto antes de adicionar ao carrinho.</li>
+        <li><strong>Transfira seus números salvos:</strong> abra o arquivo <strong>TXT</strong> ou deixe esta aba lado a lado. Marque as 6 dezenas de cada jogo (ou selecione 7–20 dezenas se optou por aposta múltipla) e toque em <strong>"Colocar no carrinho"</strong>.</li>
+        <li><strong>Revise o carrinho e pague:</strong> verifique a quantidade de jogos e o valor total (o app aceita pagamento via <strong>Pix</strong> ou cartão de crédito; confira o valor mínimo do carrinho exibido no canal escolhido).</li>
+        <li><strong>Guarde o comprovante digital:</strong> após a confirmação do pagamento, o comprovante fica disponível em <em>"Minhas Apostas"</em>. Se for apostar em cotas de bolão pronto no app, lembre que <strong>cada amigo deve comprar sua própria cota no próprio CPF</strong>.</li>
+      </ol>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://loteriasonline.caixa.gov.br" target="_blank" rel="noopener">🌐 Portal Loterias Online CAIXA</a>
+        <a class="btn btn-sec" href="https://loterias.caixa.gov.br/Paginas/mega-sena.aspx" target="_blank" rel="noopener">📄 Regras Oficiais Mega-Sena</a>
+        <a class="btn btn-sec" href="https://play.google.com/store/apps/details?id=br.gov.caixa.loterias" target="_blank" rel="noopener">🤖 App Android</a>
+        <a class="btn btn-sec" href="https://apps.apple.com/br/app/loterias-caixa/id1447616868" target="_blank" rel="noopener">🍎 App iOS</a>
+      </div>
+    </div>
+
+    <!-- Guia 3: Conferência e Resgate -->
+    <div id="guide-3" style="display:none;">
+      <ol class="steps">
+        <li><strong>Prazos da Mega da Virada 2026 (Concurso 3100):</strong> apostas individuais encerram em <strong>31/12/2026 às 22h</strong>; cotas de bolões digitais até <strong>01/01/2027 às 9h</strong>; sorteio oficial em <strong>01/01/2027 às 11h</strong> (horário de Brasília). O prêmio principal <strong>não acumula</strong> (90% Sena, 5% Quina, 5% Quadra).</li>
+        <li><strong>Prazo de resgate:</strong> você tem até <strong>90 dias corridos</strong> após a data do sorteio para retirar qualquer prêmio. Após esse prazo, o valor é repassado ao Tesouro Nacional (FIES).</li>
+        <li><strong>Onde sacar:</strong> prêmios de menor valor (dentro do limite operacional de lotéricas, confira o teto vigente na CAIXA) podem ser retirados em casas lotéricas ou transferidos pelo app; valores elevados são pagos exclusivamente em <strong>agências da CAIXA</strong> mediante documento oficial com foto, CPF e o recibo original intacto.</li>
+        <li><strong>Resgate em Bolão Oficial:</strong> cada portador de recibo de cota apresenta o seu comprovante individual na CAIXA e recebe a sua fração diretamente — não é necessário ir todo o grupo junto nem depender de transferência de terceiros.</li>
+        <li><strong>Imposto de Renda e Valor Líquido:</strong> nas loterias oficiais da CAIXA, os valores anunciados de premiação já consideram a tributação vigente aplicada na fonte conforme as regras fiscais da data do sorteio. Para rateios informais entre terceiros, transferências de grandes quantias exigem comprovação documental/tributária — mais um motivo para usar o <strong>Bolão Oficial CAIXA</strong>.</li>
+      </ol>
+      <div class="callout warn">
+        <strong>Jogo responsável:</strong> loteria é entretenimento, não investimento. Defina um limite que não comprometa seu orçamento. Caso precise de apoio, acesse <a href="https://www.jogoresponsavel.com.br" target="_blank" rel="noopener">jogoresponsavel.com.br</a>.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- ABA 4: ESTATÍSTICA AUDITADA + MONTE CARLO REAL DA CARTEIRA                -->
+<!-- ========================================================================= -->
+<section id="tab-estatistica" class="tab">
+
+  <!-- Simulador Monte Carlo Real da Carteira Atual -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">🎲 Simulador Monte Carlo da SUA Carteira Atual <span class="tag ok" id="mcCarteiraInfo">33 jogos</span></div>
+    </div>
+    <div class="form-grid" style="max-width:650px;">
+      <div class="field">
+        <label>Sorteios Simulados</label>
+        <select id="mcQtd">
+          <option value="20000">20.000 sorteios (rápido)</option>
+          <option value="50000" selected>50.000 sorteios</option>
+          <option value="100000">100.000 sorteios (alta precisão)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Semente Simulação</label>
+        <input type="number" id="mcSeed" value="2026">
+      </div>
+      <div class="field">
+        <button class="btn btn-primary" style="width:100%;" onclick="runMonteCarloCarteira()">▶️ Simular Carteira</button>
+      </div>
+    </div>
+    <div id="mcOut" style="margin-top:10px;"></div>
+    <div class="callout warn" style="margin-top:8px;">
+      <strong>Rigor estatístico:</strong> o simulador testa exatamente os jogos da sua carteira atual (inclusive múltiplos prêmios de Quina/Quadra em apostas de 7–20 dezenas) contra sorteios uniformes independentes de 6-em-60. Serve para visualizar a distribuição probabilística e <strong>não prevê retorno financeiro real</strong>.
+    </div>
+  </div>
+
+  <!-- Testes Globais & Heatmap -->
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-title" style="margin-bottom:8px;">🔥 Mapa de Calor do Volante (3.099 Concursos)</div>
+      <div class="heatmap" id="volanteHeatmap"></div>
+      <div class="small" style="margin-top:8px;">
+        Média esperada: <strong>309,9</strong> (σ ≈ 16,70) · Máx: <strong>10 (365)</strong> · Mín: <strong>26 (250)</strong> · Amplitude: <strong>115</strong>.
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title" style="margin-bottom:8px;">🧪 Testes Formais (Sem Reposição) &amp; Janelas</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Teste / Indicador (Concursos 1–3099)</th><th class="r">Resultado</th></tr></thead>
+          <tbody>
+            <tr><td>Soma de verificação (3.099 × 6)</td><td class="r"><strong>18.594</strong> (exato)</td></tr>
+            <tr><td>Qui-quadrado corrigido sem reposição (Q = 59/54 × χ²)</td><td class="r"><strong>93,36</strong> (p = 0,00291)</td></tr>
+            <tr><td>Monte Carlo global (10.000 históricos de 3.099 sorteios)</td><td class="r">p(Q) = 0,0028 · p(amp≥115) = 0,0026</td></tr>
+            <tr><td>Amplitude sob uniformidade (Mediana / P95 / P99)</td><td class="r">77 / 97 / 106</td></tr>
+            <tr><td>Bonferroni (60 dezenas, α = 5%)</td><td class="r">Apenas <strong>26</strong> (p = 0,0154)</td></tr>
+            <tr><td>Benjamini-Hochberg FDR (α = 5%)</td><td class="r"><strong>26</strong> (0,0154) e <strong>10</strong> (0,0365)</td></tr>
+            <tr><td>Líderes por janela (Histórico / Últ. 100 / Últ. 12m)</td><td class="r"><strong>10</strong> / <strong>30</strong> / <strong>06</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="small" style="margin-top:8px;">
+        <strong>Por que isso não prevê o concurso 3100?</strong> A troca de líderes conforme a janela temporal mostra dependência do recorte, e sob sorteio justo toda dezena mantém exatamente <strong>10% (6/60)</strong> de chance em cada novo sorteio.
+      </div>
+    </div>
+  </div>
+
+  <!-- Gráfico + Tabela Completa das 60 Dezenas -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">📈 Frequência das 60 Dezenas &amp; Atrasos (Concurso 3099)</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <select id="statSort" class="chip" onchange="renderStatsTable()">
+          <option value="desc">Mais sorteadas primeiro</option>
+          <option value="asc">Menos sorteadas primeiro</option>
+          <option value="dez">Ordem da dezena (01–60)</option>
+        </select>
+        <select id="statFilter" class="chip" onchange="renderStatsTable()">
+          <option value="all">Todas (60)</option>
+          <option value="out2">Fora de ±2σ (6 dezenas)</option>
+          <option value="top15">Top 15 mais frequentes</option>
+          <option value="bot15">Top 15 menos frequentes</option>
+        </select>
+        <button class="btn btn-sec btn-sm" onclick="exportTableCSV('statsTable','estatistica_60_dezenas.csv')">📥 Exportar CSV</button>
+      </div>
+    </div>
+    <div class="canvas-box"><canvas id="freqCanvas"></canvas></div>
+    <div class="table-wrap" style="margin-top:10px; max-height:360px; overflow-y:auto;">
+      <table id="statsTable">
+        <thead>
+          <tr>
+            <th class="c">Rank</th><th class="c">Dezena</th><th class="r">Aparições</th><th class="r">% Conc.</th>
+            <th class="r">Desvio</th><th class="r">Z-score</th><th class="r">p Binomial</th>
+            <th class="r">p Bonf.</th><th class="r">p BH (FDR)</th><th class="r">Atraso (3099)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- ABA 5: COMPARADOR DE MODALIDADES (6 A 20 DEZENAS)                         -->
+<!-- ========================================================================= -->
+<section id="tab-modalidades" class="tab">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">📐 Tabela Oficial de Modalidades (6 a 20 Dezenas) <span class="tag" id="modOrcTag">Orçamento: R$ 200,00</span></div>
+      <button class="btn btn-sec btn-sm" onclick="exportTableCSV('modTable','modalidades_6_a_20.csv')">📥 Exportar CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table id="modTable">
+        <thead>
+          <tr>
+            <th class="c">Dez.</th><th class="r">Preço Oficial</th><th class="r">Comb. C(n,6)</th>
+            <th class="r">Apostas Possíveis</th><th class="r">Comb. Totais</th><th class="r">Sobra</th>
+            <th class="r">Chance Sena</th><th class="r">Quina (1 em)</th><th class="r">Quadra (1 em)</th>
+            <th>Prêmios se acertar 6 / 5 / 4</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Comparador Lado a Lado A vs B -->
+  <div class="panel">
+    <div class="panel-title" style="margin-bottom:8px;">⚖️ Comparador Lado a Lado: Jogos Simples vs. Aposta Múltipla</div>
+    <div class="grid2">
+      <div style="background:var(--surface2); border:1px solid var(--border); border-radius:9px; padding:10px;">
+        <strong style="color:var(--emerald);">Cenário X (ex.: 33 jogos simples)</strong>
+        <div class="form-grid" style="margin-top:6px;">
+          <div class="field"><label>6 dez.</label><input type="number" id="cmpX6" value="33" min="0" onchange="renderAB()"></div>
+          <div class="field"><label>7 dez.</label><input type="number" id="cmpX7" value="0" min="0" onchange="renderAB()"></div>
+          <div class="field"><label>8 dez.</label><input type="number" id="cmpX8" value="0" min="0" onchange="renderAB()"></div>
+          <div class="field"><label>9 dez.</label><input type="number" id="cmpX9" value="0" min="0" onchange="renderAB()"></div>
+        </div>
+        <div id="cmpXOut" style="margin-top:8px;"></div>
+      </div>
+      <div style="background:var(--surface2); border:1px solid var(--border); border-radius:9px; padding:10px;">
+        <strong style="color:var(--gold);">Cenário Y (ex.: 1× 8 dez. + 5 simples)</strong>
+        <div class="form-grid" style="margin-top:6px;">
+          <div class="field"><label>6 dez.</label><input type="number" id="cmpY6" value="5" min="0" onchange="renderAB()"></div>
+          <div class="field"><label>7 dez.</label><input type="number" id="cmpY7" value="0" min="0" onchange="renderAB()"></div>
+          <div class="field"><label>8 dez.</label><input type="number" id="cmpY8" value="1" min="0" onchange="renderAB()"></div>
+          <div class="field"><label>9 dez.</label><input type="number" id="cmpY9" value="0" min="0" onchange="renderAB()"></div>
+        </div>
+        <div id="cmpYOut" style="margin-top:8px;"></div>
+      </div>
+    </div>
+    <div id="cmpVeredito" class="callout" style="margin-top:10px;"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Ferramenta independente de análise estatística e organização de bolões (não afiliada à CAIXA). Dados históricos auditados até o concurso 3099 (15/12/2026) · Aposta simples vigente: R$ 6,00 · Confira sempre valores e prazos oficiais em loterias.caixa.gov.br antes de registrar.
+</footer>
+
+<!-- ==================== MODAL VOLANTE MANUAL (01-60) ==================== -->
+<div class="modal-bg" id="pickerModal">
+  <div class="modal">
+    <div class="panel-head">
+      <div class="panel-title" id="pickerTitle">✏️ Editar / Montar Jogo no Volante</div>
+      <button class="btn btn-sec btn-sm" onclick="closePickerModal()">✕ Fechar</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+      <span class="small">Selecione de <strong>6 a 20 dezenas</strong>:</span>
+      <div style="display:flex; gap:5px;">
+        <button class="btn btn-sec btn-sm" onclick="pickerAutoFill()">🎲 Completar p/ 6</button>
+        <button class="btn btn-sec btn-sm" onclick="pickerClear()">🧹 Limpar</button>
+      </div>
+    </div>
+    <div class="volante" id="volanteGrid"></div>
+    <div class="callout ok" id="pickerSummary" style="margin:8px 0;"></div>
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button class="btn btn-sec" onclick="closePickerModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="savePickerGame()">✅ Salvar Jogo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL SIMULAÇÕES SALVAS (localStorage) ==================== -->
+<div class="modal-bg" id="savedModal">
+  <div class="modal">
+    <div class="panel-head">
+      <div class="panel-title">💾 Simulações e Bolões Salvos no Navegador</div>
+      <button class="btn btn-sec btn-sm" onclick="closeSavedModal()">✕ Fechar</button>
+    </div>
+    <div class="small">Suas carteiras ficam gravadas localmente neste navegador (mesmo fechando a aba). Use "Exportar JSON" se quiser enviar para outro celular/PC.</div>
+    <div class="saved-list" id="savedList"></div>
+  </div>
+</div>
+
+<!-- ==================== FOLHA LIMPA DE IMPRESSÃO / PDF ==================== -->
+<div id="printSheet"></div>
+
+<!-- ==================== TOAST ==================== -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================================
+ * DADOS AUDITADOS (pesquisa_previa_mega_sena_2026.md — Concursos 1 a 3099)
+ * ============================================================================ */
+const FREQ_DATA = [{"d":10,"c":365,"z":3.299,"p":0.00122,"pb":0.073,"bh":0.0365},{"d":53,"c":352,"z":2.521,"p":0.01293,"pb":0.7756,"bh":0.1551},{"d":5,"c":337,"z":1.623,"p":0.10591,"pb":1.0,"bh":0.7242},{"d":37,"c":336,"z":1.563,"p":0.11947,"pb":1.0,"bh":0.7242},{"d":27,"c":334,"z":1.443,"p":0.15064,"pb":1.0,"bh":0.7242},{"d":33,"c":333,"z":1.383,"p":0.16838,"pb":1.0,"bh":0.7242},{"d":17,"c":331,"z":1.263,"p":0.20851,"pb":1.0,"bh":0.7242},{"d":30,"c":331,"z":1.263,"p":0.20851,"pb":1.0,"bh":0.7242},{"d":38,"c":331,"z":1.263,"p":0.20851,"pb":1.0,"bh":0.7242},{"d":43,"c":329,"z":1.144,"p":0.25516,"pb":1.0,"bh":0.7242},{"d":4,"c":328,"z":1.084,"p":0.28103,"pb":1.0,"bh":0.7242},{"d":44,"c":328,"z":1.084,"p":0.28103,"pb":1.0,"bh":0.7242},{"d":32,"c":327,"z":1.024,"p":0.30862,"pb":1.0,"bh":0.7242},{"d":35,"c":327,"z":1.024,"p":0.30862,"pb":1.0,"bh":0.7242},{"d":42,"c":327,"z":1.024,"p":0.30862,"pb":1.0,"bh":0.7242},{"d":11,"c":326,"z":0.964,"p":0.33795,"pb":1.0,"bh":0.7242},{"d":23,"c":326,"z":0.964,"p":0.33795,"pb":1.0,"bh":0.7242},{"d":34,"c":326,"z":0.964,"p":0.33795,"pb":1.0,"bh":0.7242},{"d":28,"c":323,"z":0.784,"p":0.43624,"pb":1.0,"bh":0.7698},{"d":16,"c":322,"z":0.725,"p":0.47234,"pb":1.0,"bh":0.7947},{"d":46,"c":321,"z":0.665,"p":0.51004,"pb":1.0,"bh":0.7947},{"d":56,"c":320,"z":0.605,"p":0.54925,"pb":1.0,"bh":0.7947},{"d":54,"c":319,"z":0.545,"p":0.58989,"pb":1.0,"bh":0.8044},{"d":36,"c":318,"z":0.485,"p":0.63186,"pb":1.0,"bh":0.8342},{"d":6,"c":317,"z":0.425,"p":0.67506,"pb":1.0,"bh":0.8438},{"d":13,"c":316,"z":0.365,"p":0.71935,"pb":1.0,"bh":0.8632},{"d":41,"c":315,"z":0.305,"p":0.7646,"pb":1.0,"bh":0.8822},{"d":49,"c":313,"z":0.186,"p":0.85742,"pb":1.0,"bh":0.9354},{"d":51,"c":312,"z":0.126,"p":0.90466,"pb":1.0,"bh":0.9523},{"d":24,"c":310,"z":0.006,"p":1.0,"pb":1.0,"bh":1.0},{"d":2,"c":309,"z":-0.054,"p":1.0,"pb":1.0,"bh":1.0},{"d":52,"c":309,"z":-0.054,"p":1.0,"pb":1.0,"bh":1.0},{"d":14,"c":307,"z":-0.174,"p":0.88104,"pb":1.0,"bh":0.944},{"d":25,"c":306,"z":-0.234,"p":0.83405,"pb":1.0,"bh":0.9267},{"d":29,"c":306,"z":-0.234,"p":0.83405,"pb":1.0,"bh":0.9267},{"d":8,"c":304,"z":-0.353,"p":0.74197,"pb":1.0,"bh":0.8729},{"d":58,"c":303,"z":-0.413,"p":0.69719,"pb":1.0,"bh":0.8537},{"d":1,"c":302,"z":-0.473,"p":0.65344,"pb":1.0,"bh":0.8342},{"d":50,"c":302,"z":-0.473,"p":0.65344,"pb":1.0,"bh":0.8342},{"d":20,"c":300,"z":-0.593,"p":0.56954,"pb":1.0,"bh":0.7947},{"d":45,"c":300,"z":-0.593,"p":0.56954,"pb":1.0,"bh":0.7947},{"d":60,"c":300,"z":-0.593,"p":0.56954,"pb":1.0,"bh":0.7947},{"d":39,"c":299,"z":-0.653,"p":0.5296,"pb":1.0,"bh":0.7947},{"d":9,"c":298,"z":-0.713,"p":0.49114,"pb":1.0,"bh":0.7947},{"d":19,"c":298,"z":-0.713,"p":0.49114,"pb":1.0,"bh":0.7947},{"d":40,"c":296,"z":-0.832,"p":0.41893,"pb":1.0,"bh":0.7617},{"d":47,"c":296,"z":-0.832,"p":0.41893,"pb":1.0,"bh":0.7617},{"d":57,"c":296,"z":-0.832,"p":0.41893,"pb":1.0,"bh":0.7617},{"d":59,"c":296,"z":-0.832,"p":0.41893,"pb":1.0,"bh":0.7617},{"d":18,"c":295,"z":-0.892,"p":0.3853,"pb":1.0,"bh":0.7617},{"d":48,"c":290,"z":-1.192,"p":0.24293,"pb":1.0,"bh":0.7242},{"d":7,"c":289,"z":-1.251,"p":0.21959,"pb":1.0,"bh":0.7242},{"d":31,"c":287,"z":-1.371,"p":0.17783,"pb":1.0,"bh":0.7242},{"d":12,"c":286,"z":-1.431,"p":0.15931,"pb":1.0,"bh":0.7242},{"d":3,"c":285,"z":-1.491,"p":0.14229,"pb":1.0,"bh":0.7242},{"d":22,"c":282,"z":-1.671,"p":0.09953,"pb":1.0,"bh":0.7242},{"d":15,"c":276,"z":-2.03,"p":0.04175,"pb":1.0,"bh":0.4175},{"d":55,"c":265,"z":-2.689,"p":0.00702,"pb":0.4209,"bh":0.1052},{"d":21,"c":262,"z":-2.868,"p":0.00367,"pb":0.2202,"bh":0.0734},{"d":26,"c":250,"z":-3.587,"p":0.00026,"pb":0.0154,"bh":0.0154}];
+const ATRASO_DATA = [{"d":26,"a":52},{"d":56,"a":41},{"d":15,"a":39},{"d":45,"a":28},{"d":52,"a":28},{"d":55,"a":24},{"d":2,"a":22},{"d":7,"a":21},{"d":5,"a":20},{"d":41,"a":20}];
+const ATRASO_MAP = Object.fromEntries(ATRASO_DATA.map(x => [x.d, x.a]));
+const FREQ_MAP = Object.fromEntries(FREQ_DATA.map(x => [x.d, x]));
+const TOP10_SET = new Set(FREQ_DATA.slice(0, 10).map(x => x.d));
+const BOT10_SET = new Set(FREQ_DATA.slice(-10).map(x => x.d));
+
+// Líderes recentes documentados na pesquisa prévia (últimos 100 concursos / 12 meses)
+const RECENT_BOOST = { 30: 1.7, 6: 1.65, 27: 1.55, 58: 1.55, 17: 1.45, 43: 1.45 };
+
+const TOTAL_COMB = 50063860;
+const PRECO_BASE = 6.00;
+const REGRAS_CAIXA = {
+  6:  { minCotas: 2, maxCotas: 8,   maxAp: 10, minBolao: 18,     minCota: 7 },
+  7:  { minCotas: 2, maxCotas: 25,  maxAp: 10, minBolao: 42,     minCota: 7 },
+  8:  { minCotas: 2, maxCotas: 50,  maxAp: 10, minBolao: 168,    minCota: 7 },
+  9:  { minCotas: 2, maxCotas: 70,  maxAp: 10, minBolao: 504,    minCota: 7 },
+  10: { minCotas: 2, maxCotas: 100, maxAp: 10, minBolao: 1260,   minCota: 7 },
+  11: { minCotas: 2, maxCotas: 100, maxAp: 10, minBolao: 2772,   minCota: 7 },
+  12: { minCotas: 2, maxCotas: 100, maxAp: 10, minBolao: 5544,   minCota: 7 },
+  13: { minCotas: 2, maxCotas: 100, maxAp: 10, minBolao: 10296,  minCota: 7 },
+  14: { minCotas: 2, maxCotas: 100, maxAp: 10, minBolao: 18018,  minCota: 7 },
+  15: { minCotas: 2, maxCotas: 100, maxAp: 10, minBolao: 30030,  minCota: 7 },
+  16: { minCotas: 2, maxCotas: 100, maxAp: 10, minBolao: 48048,  minCota: 7 },
+  17: { minCotas: 2, maxCotas: 100, maxAp: 10, minBolao: 74256,  minCota: 7 },
+  18: { minCotas: 2, maxCotas: 100, maxAp: 10, minBolao: 111384, minCota: 7 },
+  19: { minCotas: 2, maxCotas: 100, maxAp: 10, minBolao: 162792, minCota: 7 },
+  20: { minCotas: 2, maxCotas: 100, maxAp: 10, minBolao: 232560, minCota: 7 }
+};
+
+/* ============================================================================
+ * ESTADO GLOBAL DA APLICAÇÃO
+ * ============================================================================ */
+const STORAGE_KEY = "megasena_bolao_optimizer_saves_v2";
+let state = {
+  jogos: [],       // [{ nums: [..], locked: false }]
+  participantes: [
+    { nome: "Participante 1", contrib: 50, cotas: 1 },
+    { nome: "Participante 2", contrib: 50, cotas: 1 },
+    { nome: "Participante 3", contrib: 50, cotas: 1 },
+    { nome: "Participante 4", contrib: 50, cotas: 1 }
+  ],
+  recibosDone: {}  // { "Bolão 1": true }
+};
+let pickerEditIdx = -1;
+let pickerSelection = new Set();
+
+/* ============================================================================
+ * UTILITÁRIOS MATEMÁTICOS E FORMATAÇÃO
+ * ============================================================================ */
+function C(n, k) {
+  if (k < 0 || k > n) return 0;
+  k = Math.min(k, n - k);
+  let r = 1;
+  for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+  return Math.round(r);
+}
+function precoMod(n) { return C(n, 6) * PRECO_BASE; }
+function fmtBRL(v) { return "R$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fmtInt(v) { return Math.round(Number(v || 0)).toLocaleString("pt-BR"); }
+function pad2(n) { return String(n).padStart(2, "0"); }
+function fmtJogo(nums) { return nums.map(pad2).join(" - "); }
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+}
+
+function getConfig() {
+  const orcTotal = Math.max(0, parseFloat(document.getElementById("inOrc").value) || 0);
+  const part = Math.max(1, Math.min(100, parseInt(document.getElementById("inPart").value) || 1));
+  const reserva = Math.max(0, Math.min(orcTotal, parseFloat(document.getElementById("inReserva").value) || 0));
+  const taxa = Math.max(0, Math.min(35, parseFloat(document.getElementById("inTaxa").value) || 0));
+  const comp = document.getElementById("inComp").value;
+  const est = document.getElementById("inEst").value;
+  const seed = Math.max(1, parseInt(document.getElementById("inSeed").value) || 42);
+  const liquido = Math.max(0, orcTotal - reserva);
+  const disponivel = Math.floor((liquido / (1 + taxa / 100)) * 100) / 100;
+  return { orcTotal, part, reserva, taxa, disponivel, comp, est, seed };
+}
+
+function probAcertos(n, k) {
+  if (k < 0 || k > 6 || k > n || (6 - k) > (60 - n)) return 0;
+  return (C(n, k) * C(60 - n, 6 - k)) / TOTAL_COMB;
+}
+function multPremios(n, k) {
+  if (k < 4 || k > 6) return { s: 0, qi: 0, qd: 0 };
+  return {
+    s:  k >= 6 ? C(k, 6) * C(n - k, 0) : 0,
+    qi: k >= 5 ? C(k, 5) * C(n - k, 1) : 0,
+    qd: k >= 4 ? C(k, 4) * C(n - k, 2) : 0
+  };
+}
+
+/* ============================================================================
+ * COMBINATÓRIA EXATA E DEDUPLICAÇÃO DE SÊXTUPLOS
+ * ============================================================================ */
+function* comb6Gen(arr) {
+  const n = arr.length;
+  for (let a = 0; a < n - 5; a++)
+    for (let b = a + 1; b < n - 4; b++)
+      for (let c = b + 1; c < n - 3; c++)
+        for (let d = c + 1; d < n - 2; d++)
+          for (let e = d + 1; e < n - 1; e++)
+            for (let f = e + 1; f < n; f++)
+              yield `${arr[a]},${arr[b]},${arr[c]},${arr[d]},${arr[e]},${arr[f]}`;
+}
+
+function avaliarCarteira(jogos) {
+  let custo = 0, combCompradas = 0;
+  const sextuplos = new Set();
+  const uso = new Int32Array(61);
+  const pares = new Set();
+  let expandir = true;
+
+  for (const j of jogos) {
+    const n = j.nums.length;
+    custo += precoMod(n);
+    combCompradas += C(n, 6);
+  }
+  if (combCompradas > 60000) expandir = false;
+
+  for (const j of jogos) {
+    const a = j.nums;
+    for (const d of a) uso[d]++;
+    for (let i = 0; i < a.length; i++)
+      for (let k = i + 1; k < a.length; k++)
+        pares.add(a[i] * 100 + a[k]);
+    if (expandir) {
+      for (const s of comb6Gen(a)) sextuplos.add(s);
+    }
+  }
+
+  let cobertas = 0;
+  for (let d = 1; d <= 60; d++) if (uso[d] > 0) cobertas++;
+
+  let maxOv = 0;
+  for (let i = 0; i < jogos.length; i++) {
+    const si = new Set(jogos[i].nums);
+    for (let k = i + 1; k < jogos.length; k++) {
+      let ov = 0;
+      for (const d of jogos[k].nums) if (si.has(d)) ov++;
+      if (ov > maxOv) maxOv = ov;
+    }
+  }
+
+  const combUnicas = expandir ? sextuplos.size : combCompradas;
+  const repetidas = Math.max(0, combCompradas - combUnicas);
+  const chanceSena = combUnicas > 0 ? TOTAL_COMB / combUnicas : Infinity;
+  return { custo, combCompradas, combUnicas, repetidas, cobertas, paresUnicos: pares.size, maxOv, chanceSena };
+}
+
+/* ============================================================================
+ * MOTOR DE GERAÇÃO DE CARTEIRAS (6 ESTRATÉGIAS REAIS + ZERO DUPLICATAS)
+ * ============================================================================ */
+function resolverPlano(cfg) {
+  const d = cfg.disponivel;
+  if (cfg.comp === "auto6") return { 6: Math.floor(d / 6) };
+  if (cfg.comp === "8mais6") {
+    const q8 = Math.floor(d / 168);
+    return { 8: q8, 6: Math.floor((d - q8 * 168) / 6) };
+  }
+  if (cfg.comp === "so7") return { 7: Math.floor(d / 42) };
+  if (cfg.comp === "mista76") {
+    if (d < 48) return { 6: Math.floor(d / 6) };
+    let q7 = Math.max(1, Math.floor((d * 0.45) / 42));
+    if (q7 * 42 > d) q7 = Math.floor(d / 42);
+    return { 7: q7, 6: Math.floor((d - q7 * 42) / 6) };
+  }
+  if (cfg.comp === "9mais6") {
+    const q9 = Math.floor(d / 504);
+    return { 9: q9, 6: Math.floor((d - q9 * 504) / 6) };
+  }
+  return {
+    10: Math.max(0, parseInt(document.getElementById("c10").value) || 0),
+    9:  Math.max(0, parseInt(document.getElementById("c9").value) || 0),
+    8:  Math.max(0, parseInt(document.getElementById("c8").value) || 0),
+    7:  Math.max(0, parseInt(document.getElementById("c7").value) || 0),
+    6:  Math.max(0, parseInt(document.getElementById("c6").value) || 0)
+  };
+}
+
+function weightedSample(pool, weights, k, rand) {
+  const chosen = [];
+  const pCopy = pool.slice();
+  const wCopy = weights.slice();
+  while (chosen.length < k && pCopy.length > 0) {
+    let sum = 0;
+    for (let i = 0; i < wCopy.length; i++) sum += wCopy[i];
+    let r = rand() * sum, acc = 0, idx = wCopy.length - 1;
+    for (let i = 0; i < wCopy.length; i++) {
+      acc += wCopy[i];
+      if (r <= acc) { idx = i; break; }
+    }
+    chosen.push(pCopy[idx]);
+    pCopy.splice(idx, 1);
+    wCopy.splice(idx, 1);
+  }
+  return chosen.sort((a, b) => a - b);
+}
+
+function gerarCarteira(preservarTravados = true) {
+  const cfg = getConfig();
+  const plano = resolverPlano(cfg);
+  const rand = mulberry32(cfg.seed);
+
+  // Verifica estouro de orçamento no modo personalizado
+  let custoPlano = 0;
+  for (const [dez, qtd] of Object.entries(plano)) custoPlano += precoMod(+dez) * qtd;
+  if (custoPlano > cfg.disponivel + 0.001) {
+    document.getElementById("carteiraAlert").innerHTML =
+      `<div class="callout bad"><strong>Orçamento ultrapassado:</strong> o plano personalizado custa ${fmtBRL(custoPlano)}, acima do disponível (${fmtBRL(cfg.disponivel)}). Reduza a quantidade de apostas.</div>`;
+    return;
+  }
+
+  // Constrói lista de tamanhos (maiores primeiro para evitar conflito com simples)
+  const tamanhos = [];
+  [10, 9, 8, 7, 6].forEach(d => {
+    const q = plano[d] || 0;
+    for (let i = 0; i < q; i++) tamanhos.push(d);
+  });
+
+  // Mantém jogos travados se solicitado e dentro do orçamento
+  const travados = preservarTravados ? state.jogos.filter(j => j.locked) : [];
+  const novosJogos = [];
+  const sextuplosUsados = new Set();
+  const uso = new Int32Array(61);
+  const paresUsados = new Set();
+
+  function registrar(nums, locked) {
+    novosJogos.push({ nums, locked });
+    for (const d of nums) uso[d]++;
+    for (let i = 0; i < nums.length; i++)
+      for (let k = i + 1; k < nums.length; k++)
+        paresUsados.add(nums[i] * 100 + nums[k]);
+    if (sextuplosUsados.size < 60000) {
+      for (const s of comb6Gen(nums)) sextuplosUsados.add(s);
+    }
+  }
+
+  function conflita(nums) {
+    if (sextuplosUsados.size === 0) return false;
+    for (const s of comb6Gen(nums)) if (sextuplosUsados.has(s)) return true;
+    return false;
+  }
+
+  // Desconta jogos travados dos slots disponíveis
+  for (const tj of travados) {
+    const idx = tamanhos.indexOf(tj.nums.length);
+    if (idx !== -1) {
+      tamanhos.splice(idx, 1);
+      registrar(tj.nums.slice(), true);
+    }
+  }
+
+  const all60 = Array.from({ length: 60 }, (_, i) => i + 1);
+  const wHist = all60.map(d => Math.pow(FREQ_MAP[d].c / 309.9, 2.2));
+  const wRec = all60.map(d => (RECENT_BOOST[d] || 1.0) * Math.pow(FREQ_MAP[d].c / 309.9, 0.8));
+  const tercoQ = FREQ_DATA.slice(0, 20).map(x => x.d);
+  const tercoM = FREQ_DATA.slice(20, 40).map(x => x.d);
+  const tercoF = FREQ_DATA.slice(40, 60).map(x => x.d);
+
+  for (const nDez of tamanhos) {
+    let best = null;
+    if (cfg.est === "otimizada") {
+      let bestScore = Infinity;
+      let minU = 9999;
+      for (let d = 1; d <= 60; d++) if (uso[d] < minU) minU = uso[d];
+      const wInv = all60.map(d => 1 / Math.pow(1 + (uso[d] - minU), 2.6));
+      const setsExist = novosJogos.map(j => new Set(j.nums));
+
+      for (let t = 0; t < 48; t++) {
+        let cand;
+        if (t === 0) {
+          cand = all60.slice().sort((a, b) => (uso[a] + rand() * 0.01) - (uso[b] + rand() * 0.01)).slice(0, nDez).sort((a, b) => a - b);
+        } else {
+          cand = weightedSample(all60, wInv, nDez, rand);
+        }
+        if (conflita(cand)) continue;
+        let maxOv = 0, sumOv2 = 0;
+        for (const s of setsExist) {
+          let ov = 0;
+          for (const d of cand) if (s.has(d)) ov++;
+          if (ov > maxOv) maxOv = ov;
+          sumOv2 += ov * ov;
+        }
+        let paresRep = 0, somaUso = 0;
+        for (let i = 0; i < cand.length; i++) {
+          somaUso += uso[cand[i]];
+          for (let k = i + 1; k < cand.length; k++)
+            if (paresUsados.has(cand[i] * 100 + cand[k])) paresRep++;
+        }
+        const score = maxOv * 1000 + paresRep * 28 + somaUso * 12 + sumOv2 * 2;
+        if (score < bestScore) { bestScore = score; best = cand; }
+      }
+    } else if (cfg.est === "diversificada") {
+      let minU = 9999;
+      for (let d = 1; d <= 60; d++) if (uso[d] < minU) minU = uso[d];
+      const wInv = all60.map(d => 1 / Math.pow(1 + (uso[d] - minU), 3.0));
+      for (let t = 0; t < 60; t++) {
+        const cand = weightedSample(all60, wInv, nDez, rand);
+        if (!conflita(cand)) { best = cand; break; }
+      }
+    } else if (cfg.est === "historica") {
+      for (let t = 0; t < 80; t++) {
+        const cand = weightedSample(all60, wHist, nDez, rand);
+        if (!conflita(cand)) { best = cand; break; }
+      }
+    } else if (cfg.est === "recente") {
+      for (let t = 0; t < 80; t++) {
+        const cand = weightedSample(all60, wRec, nDez, rand);
+        if (!conflita(cand)) { best = cand; break; }
+      }
+    } else if (cfg.est === "mista") {
+      const b = Math.floor(nDez / 3), r = nDez % 3;
+      const q1 = b + (r >= 1 ? 1 : 0), q2 = b + (r >= 2 ? 1 : 0), q3 = b;
+      const u20 = Array(20).fill(1);
+      for (let t = 0; t < 80; t++) {
+        const cand = [
+          ...weightedSample(tercoQ, u20, q1, rand),
+          ...weightedSample(tercoM, u20, q2, rand),
+          ...weightedSample(tercoF, u20, q3, rand)
+        ].sort((a, b) => a - b);
+        if (!conflita(cand)) { best = cand; break; }
+      }
+    } else {
+      const u60 = Array(60).fill(1);
+      for (let t = 0; t < 80; t++) {
+        const cand = weightedSample(all60, u60, nDez, rand);
+        if (!conflita(cand)) { best = cand; break; }
+      }
+    }
+    if (!best) best = weightedSample(all60, Array(60).fill(1), nDez, rand);
+    registrar(best, false);
+  }
+
+  state.jogos = novosJogos;
+  renderAll();
+}
+
+function novaSementeEGerar() {
+  document.getElementById("inSeed").value = Math.floor(1 + Math.random() * 99999);
+  gerarCarteira(true);
+  toast("Novos números gerados!");
+}
+
+/* ============================================================================
+ * PLANO DE RECIBOS OFICIAIS BOLÃO CAIXA
+ * ============================================================================ */
+function planejarRecibosCAIXA(jogos, nCotas, taxaPct) {
+  const porMod = {};
+  jogos.forEach((j, idx) => {
+    const n = j.nums.length;
+    if (!porMod[n]) porMod[n] = [];
+    porMod[n].push({ jogoNum: idx + 1, nums: j.nums });
+  });
+
+  const recibos = [];
+  const avisos = [];
+  const fator = 1 + taxaPct / 100;
+  let rIdx = 1;
+
+  if (nCotas < 2) {
+    avisos.push("Com 1 participante, registre como aposta individual (Bolão oficial CAIXA exige no mínimo 2 cotas).");
+  }
+
+  const mods = Object.keys(porMod).map(Number).sort((a, b) => b - a);
+  if (mods.length > 1) {
+    avisos.push("Carteira mista: a CAIXA exige a mesma quantidade de dezenas em todas as apostas de um mesmo recibo. As modalidades foram separadas automaticamente.");
+  }
+
+  for (const nDez of mods) {
+    const lista = porMod[nDez];
+    const regra = REGRAS_CAIXA[nDez];
+    const pUnit = precoMod(nDez);
+    const totalJ = lista.length;
+
+    if (nCotas > regra.maxCotas) {
+      avisos.push(`Modalidade de ${nDez} dezenas aceita até ${regra.maxCotas} cotas/recibo (atual: ${nCotas}). Divida em subgrupos ou use mais dezenas.`);
+    }
+
+    const minValorRec = Math.max(regra.minBolao, regra.minCota * Math.max(2, nCotas));
+    const minJogosRec = Math.max(1, Math.ceil(minValorRec / pUnit));
+
+    let blocos = [];
+    if (totalJ < minJogosRec && nCotas >= 2) {
+      avisos.push(`Apenas ${totalJ} jogo(s) de ${nDez} dezenas (${fmtBRL(totalJ * pUnit)}) fica abaixo do mínimo oficial para ${nCotas} cotas (${fmtBRL(minValorRec)}).`);
+      blocos = [totalJ];
+    } else if (nDez === 6 && totalJ === 33 && nCotas === 4) {
+      blocos = [9, 9, 9, 6];
+    } else {
+      const nRec = Math.ceil(totalJ / regra.maxAp);
+      const base = Math.floor(totalJ / nRec);
+      const resto = totalJ % nRec;
+      for (let i = 0; i < nRec; i++) blocos.push(base + (i < resto ? 1 : 0));
+    }
+
+    let cursor = 0;
+    for (const tam of blocos) {
+      const fatia = lista.slice(cursor, cursor + tam);
+      cursor += tam;
+      const valFacial = tam * pUnit;
+      const cotaFacial = valFacial / nCotas;
+      const cotaTarifa = cotaFacial * fator;
+      const ok = nCotas >= 2 && nCotas <= regra.maxCotas && tam <= regra.maxAp && valFacial >= regra.minBolao - 0.001 && cotaFacial >= regra.minCota - 0.001;
+      recibos.push({
+        nome: `Bolão ${rIdx++}`,
+        dezenas: nDez,
+        jogosNums: fatia.map(x => x.jogoNum),
+        qtd: tam,
+        valFacial,
+        cotas: nCotas,
+        cotaFacial,
+        cotaTarifa,
+        totalTarifa: valFacial * fator,
+        ok
+      });
+    }
+  }
+
+  const totalFacial = recibos.reduce((s, r) => s + r.valFacial, 0);
+  const totalTarifa = recibos.reduce((s, r) => s + r.totalTarifa, 0);
+  const todosOk = recibos.length > 0 && recibos.every(r => r.ok);
+  return { recibos, avisos, totalFacial, totalTarifa, todosOk };
+}
+
+/* ============================================================================
+ * RENDERIZAÇÃO INTEGRADA
+ * ============================================================================ */
+function renderAll() {
+  const cfg = getConfig();
+  const met = avaliarCarteira(state.jogos);
+  const planoRec = planejarRecibosCAIXA(state.jogos, cfg.part, cfg.taxa);
+
+  // Mapa jogoNum -> nome do recibo
+  const jogoToRecibo = {};
+  for (const r of planoRec.recibos) {
+    for (const jn of r.jogosNums) jogoToRecibo[jn] = r.nome;
+  }
+
+  // 1. KPI Strip
+  const custoComTaxa = met.custo * (1 + cfg.taxa / 100);
+  const saldo = Math.max(0, cfg.orcTotal - cfg.reserva - custoComTaxa);
+  const porPessoa = custoComTaxa / cfg.part;
+  document.getElementById("kpiStrip").innerHTML = `
+    <div class="kpi"><div class="kpi-label">Custo Efetivo</div><div class="kpi-val em">${fmtBRL(custoComTaxa)}</div><div class="kpi-sub">Saldo livre: ${fmtBRL(saldo)}</div></div>
+    <div class="kpi"><div class="kpi-label">Por Participante (${cfg.part})</div><div class="kpi-val gold">${fmtBRL(porPessoa)}</div><div class="kpi-sub">${cfg.taxa > 0 ? "Inclui tarifa " + cfg.taxa + "%" : "Valor facial (sem tarifa)"}</div></div>
+    <div class="kpi"><div class="kpi-label">Combinações Únicas</div><div class="kpi-val">${fmtInt(met.combUnicas)}</div><div class="kpi-sub">${state.jogos.length} volante(s) · ${met.repetidas} repetida(s)</div></div>
+    <div class="kpi"><div class="kpi-label">Cobertura</div><div class="kpi-val">${met.cobertas}/60</div><div class="kpi-sub">${fmtInt(met.paresUnicos)} pares · sobrep. máx ${met.maxOv}</div></div>
+    <div class="kpi"><div class="kpi-label">Chance Exata de Sena</div><div class="kpi-val">${met.combUnicas > 0 ? "1 em " + fmtInt(Math.round(met.chanceSena)) : "—"}</div><div class="kpi-sub">${met.combUnicas}× uma aposta simples</div></div>
+  `;
+
+  // 2. Tag e alertas da carteira
+  const tag = document.getElementById("carteiraTag");
+  tag.textContent = `${state.jogos.length} jogo(s) · ${met.combUnicas} comb. · ${met.repetidas} repetida(s)`;
+  tag.className = "tag " + (met.repetidas > 0 ? "bad" : "ok");
+
+  document.getElementById("carteiraAlert").innerHTML = met.repetidas > 0
+    ? `<div class="callout bad"><strong>Atenção:</strong> detectadas ${met.repetidas} combinação(ões) de 6 dezenas repetidas (ex.: jogo simples já contido em aposta múltipla). Edite ou gere novamente para eliminar desperdício.</div>`
+    : "";
+
+  // 3. Grid de jogos
+  renderCarteira(jogoToRecibo);
+
+  // 4. Tabela de recomendação automática (Cenários A-F)
+  renderRecomendacao(cfg);
+
+  // 5. Aba Bolão (recibos e participantes)
+  renderRecibos(planoRec, cfg);
+  renderParticipantes();
+
+  // 6. Info no simulador Monte Carlo e Modalidades
+  document.getElementById("mcCarteiraInfo").textContent = `${state.jogos.length} jogos · ${fmtInt(met.combUnicas)} comb. únicas`;
+  document.getElementById("modOrcTag").textContent = `Orçamento disponível: ${fmtBRL(cfg.disponivel)}`;
+  renderModalidades(cfg.disponivel);
+  renderAB();
+  updateSavedCount();
+}
+
+function renderCarteira(jogoToRecibo) {
+  if (!jogoToRecibo) {
+    const cfg = getConfig();
+    const pr = planejarRecibosCAIXA(state.jogos, cfg.part, cfg.taxa);
+    jogoToRecibo = {};
+    for (const r of pr.recibos) for (const jn of r.jogosNums) jogoToRecibo[jn] = r.nome;
+  }
+  const colorFreq = document.getElementById("chkColorFreq").checked;
+  const grid = document.getElementById("betsGrid");
+  if (!state.jogos.length) {
+    grid.innerHTML = `<div class="callout warn">Nenhum jogo gerado para este orçamento/composição. Ajuste o orçamento ou adicione um jogo manual.</div>`;
+    return;
+  }
+  grid.innerHTML = state.jogos.map((j, i) => {
+    const rec = jogoToRecibo[i + 1] || "";
+    const balls = j.nums.map(d => {
+      let cls = "ball";
+      if (colorFreq) {
+        if (TOP10_SET.has(d)) cls += " hot";
+        else if (BOT10_SET.has(d)) cls += " cold";
+      }
+      return `<span class="${cls}">${pad2(d)}</span>`;
+    }).join("");
+    return `
+      <div class="bet-card ${j.locked ? "locked" : ""}">
+        <div class="bet-top">
+          <div class="bet-id">
+            Jogo ${i + 1}
+            <span class="tag">${j.nums.length} dez.</span>
+            ${rec ? `<span class="tag ok">${rec}</span>` : ""}
+          </div>
+          <div class="bet-actions">
+            <button title="Travar/destravar ao sortear novos" onclick="toggleLock(${i})">${j.locked ? "🔒" : "🔓"}</button>
+            <button title="Editar números no volante" onclick="openPickerModal(${i})">✏️</button>
+            <button title="Copiar dezenas" onclick="copyText('${fmtJogo(j.nums)}', 'Jogo ${i+1} copiado!')">📋</button>
+            <button title="Remover jogo" onclick="removeGame(${i})">🗑️</button>
+          </div>
+        </div>
+        <div class="balls">${balls}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleLock(i) { state.jogos[i].locked = !state.jogos[i].locked; renderCarteira(); }
+function removeGame(i) { state.jogos.splice(i, 1); renderAll(); toast("Jogo removido."); }
+
+function renderRecomendacao(cfg) {
+  const d = cfg.disponivel;
+  const cenarios = [
+    {
+      id: "auto6", nome: "F · Carteira Otimizada (6 dez.)", compKey: "auto6", estKey: "otimizada",
+      plano: { 6: Math.floor(d / 6) },
+      nota: "Máxima cobertura (60 dez.), baixa sobreposição e fácil de dividir em recibos CAIXA."
+    },
+    {
+      id: "8mais6", nome: "B · 1× 8 dezenas + simples", compKey: "8mais6", estKey: "otimizada",
+      plano: d >= 168 ? { 8: Math.floor(d / 168), 6: Math.floor((d - Math.floor(d / 168) * 168) / 6) } : {},
+      nota: "Concentra 28 comb. em 1 volante (paga múltiplas Quinas/Quadras se acertar), exige recibos separados."
+    },
+    {
+      id: "mista76", nome: "E · Mista (7 dez. + simples)", compKey: "mista76", estKey: "mista",
+      plano: d >= 48 ? (() => { const q7 = Math.max(1, Math.floor((d * 0.45) / 42)); return { 7: q7, 6: Math.floor((d - q7 * 42) / 6) }; })() : {},
+      nota: "Meio-termo entre múltiplas de 7 dez. e simples; requer recibos separados por modalidade."
+    },
+    {
+      id: "so7", nome: "C · Somente 7 dezenas", compKey: "so7", estKey: "diversificada",
+      plano: d >= 42 ? { 7: Math.floor(d / 42) } : {},
+      nota: "Volantes homogêneos (recibo único até 10 jogos), porém deixa saldo maior sem usar."
+    },
+    {
+      id: "9mais6", nome: "D · 1× 9 dezenas + simples", compKey: "9mais6", estKey: "otimizada",
+      plano: d >= 504 ? { 9: Math.floor(d / 504), 6: Math.floor((d - Math.floor(d / 504) * 504) / 6) } : {},
+      nota: "Requer ao menos R$ 504,00 (84 comb. concentradas em 9 dezenas)."
+    }
+  ];
+
+  let maxComb = 0;
+  const rows = cenarios.map(c => {
+    let custo = 0, jogos = 0, comb = 0;
+    const desc = [];
+    [9, 8, 7, 6].forEach(n => {
+      const q = c.plano[n] || 0;
+      if (q > 0) { custo += q * precoMod(n); jogos += q; comb += q * C(n, 6); desc.push(`${q}× ${n} dez.`); }
+    });
+    if (comb > maxComb) maxComb = comb;
+    return { ...c, custo, saldo: d - custo, jogos, comb, desc: desc.join(" + ") || "Inviável neste orçamento" };
+  });
+
+  const empatados = rows.filter(r => r.comb === maxComb && maxComb > 0);
+  document.getElementById("recVeredito").innerHTML = maxComb > 0
+    ? `<strong>Empate matemático na Sena:</strong> ${empatados.length > 1 ? `os cenários com <strong>${fmtInt(maxComb)} combinações únicas</strong> têm exatamente a <strong>mesma chance de Sena (1 em ${fmtInt(Math.round(TOTAL_COMB / maxComb))})</strong>.` : `o máximo alcançável é <strong>${fmtInt(maxComb)} combinações únicas</strong> (1 em ${fmtInt(Math.round(TOTAL_COMB / maxComb))}).`} Recomendação prática: <strong>Carteira Otimizada de 6 dezenas</strong> (melhor cobertura das 60 dezenas, maior chance de ≥1 Quadra e registro mais simples em recibos oficiais CAIXA).`
+    : `Orçamento insuficiente para a aposta mínima de R$ 6,00.`;
+
+  const tb = document.querySelector("#recTable tbody");
+  tb.innerHTML = rows.map((r, idx) => `
+    <tr class="${idx === 0 && r.comb > 0 ? "row-hl" : ""}">
+      <td><strong>${r.nome}</strong></td>
+      <td>${r.desc}</td>
+      <td class="r">${r.comb > 0 ? fmtBRL(r.custo) : "—"}</td>
+      <td class="r">${fmtBRL(r.saldo)}</td>
+      <td class="r">${r.jogos}</td>
+      <td class="r"><strong>${fmtInt(r.comb)}</strong></td>
+      <td class="r">${r.comb > 0 ? "1 em " + fmtInt(Math.round(TOTAL_COMB / r.comb)) : "Inviável"}</td>
+      <td class="small">${r.nota}</td>
+      <td class="c">${r.comb > 0 ? `<button class="btn btn-sec btn-sm" onclick="aplicarCenario('${r.compKey}','${r.estKey}')">Aplicar</button>` : "—"}</td>
+    </tr>
+  `).join("");
+}
+
+function aplicarCenario(compKey, estKey) {
+  document.getElementById("inComp").value = compKey;
+  document.getElementById("inEst").value = estKey;
+  document.getElementById("customPlanBox").style.display = "none";
+  gerarCarteira(false);
+  toast("Cenário aplicado!");
+}
+
+/* ============================================================================
+ * ABA 2: RECIBOS CAIXA E PARTICIPANTES
+ * ============================================================================ */
+function renderRecibos(plano, cfg) {
+  const tag = document.getElementById("caixaStatusTag");
+  tag.textContent = plano.todosOk ? `${plano.recibos.length} recibo(s) · Compatível CAIXA` : "Verificar limites CAIXA";
+  tag.className = "tag " + (plano.todosOk ? "ok" : "warn");
+
+  document.getElementById("bolaoAvisos").innerHTML = plano.avisos.map(a => `<div class="callout warn">${a}</div>`).join("");
+
+  const tb = document.querySelector("#recibosTable tbody");
+  if (!plano.recibos.length) {
+    tb.innerHTML = `<tr><td colspan="10" class="c small">Gere ao menos 1 aposta na Aba 1.</td></tr>`;
+    return;
+  }
+  const rowsHtml = plano.recibos.map(r => {
+    const jFirst = r.jogosNums[0], jLast = r.jogosNums[r.jogosNums.length - 1];
+    const faixa = r.jogosNums.length === 1 ? `Jogo ${jFirst}` : `Jogos ${jFirst} a ${jLast}`;
+    const chk = state.recibosDone[r.nome] ? "checked" : "";
+    return `
+      <tr>
+        <td class="c"><input type="checkbox" ${chk} onchange="state.recibosDone['${r.nome}']=this.checked"></td>
+        <td><strong>${r.nome}</strong></td>
+        <td>${r.dezenas} dezenas</td>
+        <td><span class="tag">${faixa}</span></td>
+        <td class="r">${r.qtd}</td>
+        <td class="r">${fmtBRL(r.valFacial)}</td>
+        <td class="r">${r.cotas}</td>
+        <td class="r">${fmtBRL(r.cotaFacial)}</td>
+        <td class="r"><strong>${fmtBRL(r.cotaTarifa)}</strong></td>
+        <td class="c">${r.ok ? '<span class="tag ok">✅ OK</span>' : '<span class="tag warn">⚠️ Ajustar</span>'}</td>
+      </tr>
+    `;
+  }).join("");
+
+  const totalRow = `
+    <tr class="row-hl">
+      <td></td><td><strong>TOTAL</strong></td><td></td><td>${state.jogos.length} jogos</td>
+      <td class="r"><strong>${state.jogos.length}</strong></td>
+      <td class="r"><strong>${fmtBRL(plano.totalFacial)}</strong></td>
+      <td class="r">${cfg.part}</td>
+      <td class="r"><strong>${fmtBRL(plano.totalFacial / cfg.part)}</strong></td>
+      <td class="r"><strong>${fmtBRL(plano.totalTarifa / cfg.part)}</strong></td>
+      <td class="c"><strong>${plano.recibos.length} recibo(s)</strong></td>
+    </tr>
+  `;
+  tb.innerHTML = rowsHtml + totalRow;
+}
+
+function syncParticipantesCount(n) {
+  const cfg = getConfig();
+  while (state.participantes.length < n) {
+    state.participantes.push({ nome: `Participante ${state.participantes.length + 1}`, contrib: +(cfg.orcTotal / n).toFixed(2), cotas: 1 });
+  }
+  if (state.participantes.length > n) state.participantes = state.participantes.slice(0, n);
+  igualarParticipantes(true);
+}
+
+function igualarParticipantes(silencioso = false) {
+  const cfg = getConfig();
+  const n = Math.max(1, state.participantes.length);
+  const val = +(cfg.orcTotal / n).toFixed(2);
+  state.participantes.forEach(p => { p.contrib = val; p.cotas = 1; });
+  renderParticipantes();
+  if (!silencioso) toast("Contribuições igualadas!");
+}
+
+function addParticipante() {
+  state.participantes.push({ nome: `Participante ${state.participantes.length + 1}`, contrib: 50, cotas: 1 });
+  document.getElementById("inPart").value = state.participantes.length;
+  renderAll();
+}
+
+function removeParticipante(idx) {
+  if (state.participantes.length <= 1) return toast("Mantenha ao menos 1 participante.");
+  state.participantes.splice(idx, 1);
+  document.getElementById("inPart").value = state.participantes.length;
+  renderAll();
+}
+
+function renderParticipantes() {
+  const cfg = getConfig();
+  const met = avaliarCarteira(state.jogos);
+  const custoReal = met.custo * (1 + cfg.taxa / 100);
+  const totalContrib = state.participantes.reduce((s, p) => s + Math.max(0, +p.contrib || 0), 0);
+  const pSena = parseFloat(document.getElementById("prSena").value) || 0;
+  const pQuina = parseFloat(document.getElementById("prQuina").value) || 0;
+  const pQuadra = parseFloat(document.getElementById("prQuadra").value) || 0;
+
+  const tb = document.querySelector("#partTable tbody");
+  tb.innerHTML = state.participantes.map((p, i) => {
+    const pct = totalContrib > 0 ? (p.contrib / totalContrib) * 100 : 0;
+    const custoInd = custoReal * (pct / 100);
+    const saldoInd = p.contrib - custoInd;
+    return `
+      <tr>
+        <td><input type="text" value="${p.nome.replace(/"/g, '&quot;')}" style="width:130px;padding:4px 6px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:6px;" onchange="state.participantes[${i}].nome=this.value"></td>
+        <td class="r"><input type="number" value="${p.contrib}" step="0.5" min="0" style="width:82px;text-align:right;padding:4px 6px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:6px;" onchange="state.participantes[${i}].contrib=parseFloat(this.value)||0; renderParticipantes()"></td>
+        <td class="r"><input type="number" value="${p.cotas}" step="1" min="1" style="width:54px;text-align:right;padding:4px 6px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:6px;" onchange="state.participantes[${i}].cotas=parseInt(this.value)||1"></td>
+        <td class="r"><strong>${pct.toFixed(2)}%</strong></td>
+        <td class="r">${fmtBRL(custoInd)}</td>
+        <td class="r" style="color:${saldoInd >= 0 ? "var(--emerald)" : "var(--red)"}">${fmtBRL(saldoInd)}</td>
+        <td class="r"><strong>${fmtBRL(pSena * pct / 100)}</strong></td>
+        <td class="r small">${fmtBRL(pQuina * pct / 100)} / ${fmtBRL(pQuadra * pct / 100)}</td>
+        <td class="c"><button class="btn btn-danger btn-sm" onclick="removeParticipante(${i})">✕</button></td>
+      </tr>
+    `;
+  }).join("") + `
+    <tr class="row-hl">
+      <td><strong>TOTAL (${state.participantes.length})</strong></td>
+      <td class="r"><strong>${fmtBRL(totalContrib)}</strong></td>
+      <td class="r">${state.participantes.reduce((s, p) => s + (+p.cotas || 1), 0)}</td>
+      <td class="r"><strong>100,00%</strong></td>
+      <td class="r"><strong>${fmtBRL(custoReal)}</strong></td>
+      <td class="r"><strong>${fmtBRL(totalContrib - custoReal)}</strong></td>
+      <td class="r"><strong>${fmtBRL(pSena)}</strong></td>
+      <td class="r small">${fmtBRL(pQuina)} / ${fmtBRL(pQuadra)}</td>
+      <td></td>
+    </tr>
+  `;
+}
+
+/* ============================================================================
+ * VOLANTE MANUAL INTERATIVO (01-60)
+ * ============================================================================ */
+function openPickerModal(idx) {
+  pickerEditIdx = idx;
+  pickerSelection = new Set(idx >= 0 ? state.jogos[idx].nums : []);
+  document.getElementById("pickerTitle").textContent = idx >= 0 ? `✏️ Editar Jogo ${idx + 1}` : "➕ Adicionar Jogo Manual";
+  renderPickerGrid();
+  document.getElementById("pickerModal").classList.add("open");
+}
+function closePickerModal() { document.getElementById("pickerModal").classList.remove("open"); }
+
+function renderPickerGrid() {
+  const g = document.getElementById("volanteGrid");
+  let html = "";
+  for (let d = 1; d <= 60; d++) {
+    const sel = pickerSelection.has(d) ? "sel" : "";
+    let hint = "";
+    if (TOP10_SET.has(d)) hint = "🔥";
+    else if (BOT10_SET.has(d)) hint = "❄️";
+    else if (ATRASO_MAP[d]) hint = "⏳";
+    html += `<button type="button" class="v-num ${sel}" onclick="togglePick(${d})">${pad2(d)}${hint ? `<span class="dot">${hint}</span>` : ""}</button>`;
+  }
+  g.innerHTML = html;
+
+  const n = pickerSelection.size;
+  const sum = document.getElementById("pickerSummary");
+  if (n < 6 || n > 20) {
+    sum.className = "callout warn";
+    sum.innerHTML = `Selecionadas: <strong>${n}</strong> dezena(s). Escolha entre <strong>6 e 20</strong> dezenas para salvar.`;
+  } else {
+    sum.className = "callout ok";
+    sum.innerHTML = `<strong>${n} dezenas</strong> (${[...pickerSelection].sort((a,b)=>a-b).map(pad2).join(" - ")}) · Custo oficial: <strong>${fmtBRL(precoMod(n))}</strong> · <strong>${fmtInt(C(n, 6))}</strong> combinação(ões) de 6.`;
+  }
+}
+
+function togglePick(d) {
+  if (pickerSelection.has(d)) pickerSelection.delete(d);
+  else {
+    if (pickerSelection.size >= 20) return toast("Máximo de 20 dezenas por aposta.");
+    pickerSelection.add(d);
+  }
+  renderPickerGrid();
+}
+function pickerClear() { pickerSelection.clear(); renderPickerGrid(); }
+function pickerAutoFill() {
+  const alvo = Math.max(6, pickerSelection.size);
+  while (pickerSelection.size < alvo) {
+    pickerSelection.add(1 + Math.floor(Math.random() * 60));
+  }
+  renderPickerGrid();
+}
+function savePickerGame() {
+  const n = pickerSelection.size;
+  if (n < 6 || n > 20) return toast("Selecione entre 6 e 20 dezenas.");
+  const nums = [...pickerSelection].sort((a, b) => a - b);
+  if (pickerEditIdx >= 0) {
+    state.jogos[pickerEditIdx].nums = nums;
+    state.jogos[pickerEditIdx].locked = true;
+    toast(`Jogo ${pickerEditIdx + 1} atualizado e travado!`);
+  } else {
+    state.jogos.push({ nums, locked: true });
+    toast("Jogo manual adicionado e travado!");
+  }
+  closePickerModal();
+  renderAll();
+}
+
+/* ============================================================================
+ * SALVAR NO NAVEGADOR (localStorage) + EXPORTAÇÃO (WhatsApp, TXT, CSV, JSON, PDF)
+ * ============================================================================ */
+function getSaves() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+  catch { return []; }
+}
+function setSaves(list) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
+  updateSavedCount();
+}
+function updateSavedCount() {
+  document.getElementById("savedCount").textContent = getSaves().length;
+}
+
+function salvarNoNavegador() {
+  if (!state.jogos.length) return toast("Gere ao menos 1 jogo antes de salvar.");
+  const cfg = getConfig();
+  const met = avaliarCarteira(state.jogos);
+  const nomePadrao = `Bolão ${fmtBRL(met.custo)} · ${cfg.part}p · ${new Date().toLocaleDateString("pt-BR")}`;
+  const nome = prompt("Nome para salvar esta simulação:", nomePadrao);
+  if (!nome) return;
+  const saves = getSaves();
+  saves.unshift({
+    id: Date.now(),
+    nome: nome.trim(),
+    salvoEm: new Date().toLocaleString("pt-BR"),
+    cfg,
+    jogos: state.jogos,
+    participantes: state.participantes
+  });
+  setSaves(saves.slice(0, 25));
+  toast("Simulação salva no navegador!");
+}
+
+function openSavedModal() {
+  const saves = getSaves();
+  const el = document.getElementById("savedList");
+  if (!saves.length) {
+    el.innerHTML = `<div class="callout">Nenhuma simulação salva ainda. Clique em <strong>💾 Salvar Simulação</strong> na Aba 1.</div>`;
+  } else {
+    el.innerHTML = saves.map(s => {
+      const m = avaliarCarteira(s.jogos);
+      return `
+        <div class="saved-item">
+          <div>
+            <strong>${s.nome}</strong>
+            <div class="small">${s.salvoEm} · ${s.jogos.length} jogos (${fmtInt(m.combUnicas)} comb.) · ${fmtBRL(m.custo)} · ${s.participantes.length} part.</div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button class="btn btn-primary btn-sm" onclick="loadSave(${s.id})">Carregar</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteSave(${s.id})">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+  document.getElementById("savedModal").classList.add("open");
+}
+function closeSavedModal() { document.getElementById("savedModal").classList.remove("open"); }
+
+function loadSave(id) {
+  const s = getSaves().find(x => x.id === id);
+  if (!s) return;
+  document.getElementById("inOrc").value = s.cfg.orcTotal;
+  document.getElementById("inPart").value = s.cfg.part;
+  document.getElementById("inReserva").value = s.cfg.reserva;
+  document.getElementById("inTaxa").value = s.cfg.taxa;
+  document.getElementById("inSeed").value = s.cfg.seed;
+  state.jogos = s.jogos;
+  state.participantes = s.participantes;
+  closeSavedModal();
+  renderAll();
+  toast(`Carregado: ${s.nome}`);
+}
+function deleteSave(id) {
+  setSaves(getSaves().filter(x => x.id !== id));
+  openSavedModal();
+}
+
+function buildResumoTexto() {
+  const cfg = getConfig();
+  const met = avaliarCarteira(state.jogos);
+  const plano = planejarRecibosCAIXA(state.jogos, cfg.part, cfg.taxa);
+  const lines = [
+    "🍀 BOLÃO MEGA-SENA — CONCURSO 3100 (MEGA DA VIRADA 2026)",
+    `💰 Total: ${fmtBRL(plano.totalTarifa)} | 👥 ${cfg.part} pessoas (${fmtBRL(plano.totalTarifa / cfg.part)}/pessoa)`,
+    `🎯 ${state.jogos.length} jogo(s) | ${fmtInt(met.combUnicas)} combinações únicas | Chance Sena: 1 em ${fmtInt(Math.round(met.chanceSena))}`,
+    ""
+  ];
+  for (const r of plano.recibos) {
+    lines.push(`🧾 ${r.nome.toUpperCase()} (${r.qtd}× ${r.dezenas} dez. · ${fmtBRL(r.valFacial)} · ${fmtBRL(r.cotaTarifa)}/cota):`);
+    for (const jn of r.jogosNums) {
+      lines.push(`   Jogo ${String(jn).padStart(2, "0")}: ${fmtJogo(state.jogos[jn - 1].nums)}`);
+    }
+    lines.push("");
+  }
+  lines.push("👥 PARTICIPANTES:");
+  const totC = state.participantes.reduce((s, p) => s + (+p.contrib || 0), 0);
+  state.participantes.forEach(p => {
+    const pct = totC > 0 ? (p.contrib / totC * 100).toFixed(1) : "0.0";
+    lines.push(`   - ${p.nome}: ${fmtBRL(p.contrib)} (${pct}%)`);
+  });
+  return lines.join("\n");
+}
+
+function copyText(txt, okMsg) {
+  navigator.clipboard.writeText(txt).then(() => toast(okMsg || "Copiado!")).catch(() => {
+    const ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); document.body.removeChild(ta);
+    toast(okMsg || "Copiado!");
+  });
+}
+function copiarWhatsApp() { copyText(buildResumoTexto(), "Resumo completo copiado p/ WhatsApp!"); }
+
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+function exportTXT() {
+  downloadFile(buildResumoTexto(), "volante_bolao_megasena.txt", "text/plain;charset=utf-8");
+  toast("TXT exportado!");
+}
+function exportCSVJogos() {
+  const cfg = getConfig();
+  const plano = planejarRecibosCAIXA(state.jogos, cfg.part, cfg.taxa);
+  const j2r = {};
+  for (const r of plano.recibos) for (const jn of r.jogosNums) j2r[jn] = r.nome;
+  const rows = ["Recibo_CAIXA,Jogo,Qtd_Dezenas,Dezenas,Combinacoes,Custo_RS"];
+  state.jogos.forEach((j, i) => {
+    rows.push(`"${j2r[i+1] || ""}",${i + 1},${j.nums.length},"${fmtJogo(j.nums)}",${C(j.nums.length, 6)},${precoMod(j.nums.length).toFixed(2)}`);
+  });
+  downloadFile("\uFEFF" + rows.join("\n"), "apostas_bolao_megasena.csv", "text/csv;charset=utf-8");
+  toast("CSV das apostas exportado!");
+}
+function exportCSVParticipantes() {
+  const tot = state.participantes.reduce((s, p) => s + (+p.contrib || 0), 0);
+  const rows = ["Participante,Contribuicao_RS,Cotas,Participacao_Pct"];
+  state.participantes.forEach(p => {
+    const pct = tot > 0 ? (p.contrib / tot * 100).toFixed(2) : "0.00";
+    rows.push(`"${p.nome.replace(/"/g, '""')}",${(+p.contrib).toFixed(2)},${p.cotas},${pct}`);
+  });
+  downloadFile("\uFEFF" + rows.join("\n"), "participantes_bolao_megasena.csv", "text/csv;charset=utf-8");
+  toast("Rateio exportado em CSV!");
+}
+function exportJSON() {
+  const payload = { version: 2, exportedAt: new Date().toISOString(), cfg: getConfig(), jogos: state.jogos, participantes: state.participantes };
+  downloadFile(JSON.stringify(payload, null, 2), "bolao_megasena_backup.json", "application/json");
+  toast("Backup JSON exportado!");
+}
+function importJSON(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(reader.result);
+      if (!Array.isArray(obj.jogos)) throw new Error("Formato inválido");
+      if (obj.cfg) {
+        document.getElementById("inOrc").value = obj.cfg.orcTotal || 200;
+        document.getElementById("inPart").value = obj.cfg.part || 4;
+        document.getElementById("inReserva").value = obj.cfg.reserva || 0;
+        document.getElementById("inTaxa").value = obj.cfg.taxa || 0;
+        document.getElementById("inSeed").value = obj.cfg.seed || 42;
+      }
+      state.jogos = obj.jogos;
+      if (Array.isArray(obj.participantes) && obj.participantes.length) state.participantes = obj.participantes;
+      renderAll();
+      toast("Backup JSON importado com sucesso!");
+    } catch { toast("Erro ao ler arquivo JSON."); }
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+}
+function exportTableCSV(tableId, filename) {
+  const tbl = document.getElementById(tableId);
+  const rows = [];
+  for (const tr of tbl.rows) {
+    const cols = [...tr.cells].map(td => `"${td.textContent.trim().replace(/"/g, '""')}"`);
+    rows.push(cols.join(","));
+  }
+  downloadFile("\uFEFF" + rows.join("\n"), filename, "text/csv;charset=utf-8");
+  toast("Tabela exportada!");
+}
+
+function imprimirCarteira() {
+  const cfg = getConfig();
+  const met = avaliarCarteira(state.jogos);
+  const plano = planejarRecibosCAIXA(state.jogos, cfg.part, cfg.taxa);
+  const totC = state.participantes.reduce((s, p) => s + (+p.contrib || 0), 0);
+
+  let html = `
+    <h2>Mega-Sena &amp; Bolão Optimizer — Folha de Conferência e Registro</h2>
+    <p>Gerado em ${new Date().toLocaleString("pt-BR")} · Total: ${fmtBRL(plano.totalTarifa)} · ${cfg.part} participantes (${fmtBRL(plano.totalTarifa / cfg.part)}/pessoa) · ${fmtInt(met.combUnicas)} combinações únicas (Chance Sena: 1 em ${fmtInt(Math.round(met.chanceSena))})</p>
+    <h3>1. Divisão em Recibos Oficiais Bolão CAIXA</h3>
+    <table><tr><th>Recibo</th><th>Modalidade</th><th>Jogos</th><th>Qtd.</th><th>Valor Bolão</th><th>Cotas</th><th>Valor/Cota</th></tr>
+    ${plano.recibos.map(r => `<tr><td>${r.nome}</td><td>${r.dezenas} dez.</td><td>${r.jogosNums.length===1 ? "Jogo " + r.jogosNums[0] : "Jogos " + r.jogosNums[0] + " a " + r.jogosNums[r.jogosNums.length-1]}</td><td>${r.qtd}</td><td>${fmtBRL(r.valFacial)}</td><td>${r.cotas}</td><td>${fmtBRL(r.cotaTarifa)}</td></tr>`).join("")}
+    </table>
+    <h3>2. Lista de Jogos para Preencher no Volante</h3>
+    <div class="p-games">
+    ${plano.recibos.map(r => r.jogosNums.map(jn => `<div class="p-game"><strong>[${r.nome}] Jogo ${String(jn).padStart(2,"0")}:</strong> ${fmtJogo(state.jogos[jn-1].nums)}</div>`).join("")).join("")}
+    </div>
+    <h3>3. Participantes &amp; Rateio</h3>
+    <table><tr><th>Nome</th><th>Contribuição</th><th>%</th><th>Assinatura / Comprovante</th></tr>
+    ${state.participantes.map(p => `<tr><td>${p.nome}</td><td>${fmtBRL(p.contrib)}</td><td>${totC>0?(p.contrib/totC*100).toFixed(2):"0.00"}%</td><td></td></tr>`).join("")}
+    </table>
+  `;
+  document.getElementById("printSheet").innerHTML = html;
+  window.print();
+}
+
+/* ============================================================================
+ * ABA 4: ESTATÍSTICA AUDITADA + MONTE CARLO REAL DA CARTEIRA
+ * ============================================================================ */
+function renderHeatmap() {
+  const minC = 250, maxC = 365;
+  let html = "";
+  for (let d = 1; d <= 60; d++) {
+    const r = FREQ_MAP[d];
+    const t = (r.c - minC) / (maxC - minC); // 0..1
+    const hue = Math.round(210 - t * 175);  // azul -> verde -> âmbar
+    const bg = `hsla(${hue}, 70%, 38%, 0.42)`;
+    html += `<div class="hm-cell" style="background:${bg}" title="Dezena ${pad2(d)}: ${r.c} aparições (Z = ${r.z >= 0 ? "+" : ""}${r.z})"><strong>${pad2(d)}</strong><span>${r.c}</span></div>`;
+  }
+  document.getElementById("volanteHeatmap").innerHTML = html;
+}
+
+function renderStatsTable() {
+  const sort = document.getElementById("statSort").value;
+  const filter = document.getElementById("statFilter").value;
+  let list = FREQ_DATA.map((x, idx) => ({ ...x, rank: idx + 1 }));
+  if (filter === "out2") list = list.filter(x => Math.abs(x.z) >= 2);
+  else if (filter === "top15") list = list.slice(0, 15);
+  else if (filter === "bot15") list = list.slice(-15);
+
+  if (sort === "asc") list.sort((a, b) => a.c - b.c || a.d - b.d);
+  else if (sort === "dez") list.sort((a, b) => a.d - b.d);
+  else list.sort((a, b) => b.c - a.c || a.d - b.d);
+
+  document.querySelector("#statsTable tbody").innerHTML = list.map(r => {
+    const pct = (r.c / 3099 * 100).toFixed(2);
+    const dif = (r.c - 309.9).toFixed(1);
+    const atr = ATRASO_MAP[r.d] ? `${ATRASO_MAP[r.d]} conc.` : "—";
+    const cls = Math.abs(r.z) >= 2 ? "row-hl" : "";
+    return `
+      <tr class="${cls}">
+        <td class="c">${r.rank}º</td>
+        <td class="c"><strong>${pad2(r.d)}</strong></td>
+        <td class="r">${r.c}</td>
+        <td class="r">${pct}%</td>
+        <td class="r">${r.c >= 309.9 ? "+" : ""}${dif}</td>
+        <td class="r" style="color:${r.z >= 2 ? "var(--gold)" : r.z <= -2 ? "var(--blue)" : "inherit"}">${r.z >= 0 ? "+" : ""}${r.z.toFixed(2)}</td>
+        <td class="r">${r.p.toFixed(5)}</td>
+        <td class="r">${r.pb.toFixed(4)}</td>
+        <td class="r">${r.bh.toFixed(4)}</td>
+        <td class="r">${atr}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function drawFreqCanvas() {
+  const cv = document.getElementById("freqCanvas");
+  const ctx = cv.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth || 860, h = cv.clientHeight || 220;
+  cv.width = w * dpr; cv.height = h * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const byDez = FREQ_DATA.slice().sort((a, b) => a.d - b.d);
+  const padL = 36, padR = 12, padT = 18, padB = 24;
+  const pw = w - padL - padR, ph = h - padT - padB;
+  const minY = 220, maxY = 385;
+  const yOf = v => padT + ph - ((v - minY) / (maxY - minY)) * ph;
+
+  // Bandas ±2σ
+  ctx.fillStyle = "rgba(16,185,129,0.08)";
+  ctx.fillRect(padL, yOf(309.9 + 33.4), pw, yOf(309.9 - 33.4) - yOf(309.9 + 33.4));
+
+  const bw = pw / 60;
+  byDez.forEach((r, i) => {
+    const x = padL + i * bw;
+    const y = yOf(r.c);
+    ctx.fillStyle = r.z >= 2 ? "#f5b942" : r.z <= -2 ? "#3b82f6" : "#10b981";
+    ctx.fillRect(x + 1, y, Math.max(2, bw - 2), padT + ph - y);
+    if (r.d % 5 === 0 || r.d === 1) {
+      ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--muted");
+      ctx.font = "10px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(pad2(r.d), x + bw / 2, h - 7);
+    }
+  });
+
+  // Linha média
+  ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(padL, yOf(309.9)); ctx.lineTo(w - padR, yOf(309.9)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#ef4444"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "left";
+  ctx.fillText("Média esperada 309,9 (faixa verde = ±2σ)", padL + 4, padT - 4);
+}
+
+function runMonteCarloCarteira() {
+  if (!state.jogos.length) return toast("Gere uma carteira na Aba 1 primeiro.");
+  const nSim = parseInt(document.getElementById("mcQtd").value) || 50000;
+  const seed = parseInt(document.getElementById("mcSeed").value) || 2026;
+  const rand = mulberry32(seed);
+  const t0 = performance.now();
+
+  // Pré-computa máscaras de 60 bits (como dois inteiros de 30 bits para velocidade máxima em JS!)
+  const jogos = state.jogos;
+  const mLo = new Int32Array(jogos.length);
+  const mHi = new Int32Array(jogos.length);
+  const multS = [], multQi = [], multQd = [];
+  for (let j = 0; j < jogos.length; j++) {
+    let lo = 0, hi = 0;
+    for (const d of jogos[j].nums) {
+      const bit = d - 1;
+      if (bit < 30) lo |= (1 << bit);
+      else hi |= (1 << (bit - 30));
+    }
+    mLo[j] = lo; mHi[j] = hi;
+    const n = jogos[j].nums.length;
+    const ms = [0,0,0,0,0,0,0], mq = [0,0,0,0,0,0,0], md = [0,0,0,0,0,0,0];
+    for (let k = 4; k <= 6; k++) { const mp = multPremios(n, k); ms[k] = mp.s; mq[k] = mp.qi; md[k] = mp.qd; }
+    multS.push(ms); multQi.push(mq); multQd.push(md);
+  }
+
+  function popcnt30(x) {
+    x = x - ((x >>> 1) & 0x55555555);
+    x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+    return (((x + (x >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
+  }
+
+  let comSena = 0, comQuina = 0, comQuadra = 0, comAny = 0;
+  let totSena = 0, totQuina = 0, totQuadra = 0;
+  const maxHist = new Int32Array(7);
+  const nJ = jogos.length;
+
+  for (let s = 0; s < nSim; s++) {
+    // Sorteio exato de 6 dezenas distintas em [0..59] via bitmask
+    let dLo = 0, dHi = 0, picked = 0;
+    while (picked < 6) {
+      const b = Math.floor(rand() * 60);
+      if (b < 30) {
+        const mask = 1 << b;
+        if (!(dLo & mask)) { dLo |= mask; picked++; }
+      } else {
+        const mask = 1 << (b - 30);
+        if (!(dHi & mask)) { dHi |= mask; picked++; }
+      }
+    }
+    let sSum = 0, qiSum = 0, qdSum = 0, maxH = 0;
+    for (let j = 0; j < nJ; j++) {
+      const h = popcnt30(dLo & mLo[j]) + popcnt30(dHi & mHi[j]);
+      if (h > maxH) maxH = h;
+      if (h >= 4) {
+        sSum += multS[j][h];
+        qiSum += multQi[j][h];
+        qdSum += multQd[j][h];
+      }
+    }
+    maxHist[maxH]++;
+    if (sSum > 0) comSena++;
+    if (qiSum > 0) comQuina++;
+    if (qdSum > 0) comQuadra++;
+    if (sSum + qiSum + qdSum > 0) comAny++;
+    totSena += sSum; totQuina += qiSum; totQuadra += qdSum;
+  }
+
+  const ms = (performance.now() - t0).toFixed(0);
+  const met = avaliarCarteira(jogos);
+  const expQi = met.combCompradas * probAcertos(6, 5);
+  const expQd = met.combCompradas * probAcertos(6, 4);
+
+  document.getElementById("mcOut").innerHTML = `
+    <div class="kpi-strip">
+      <div class="kpi"><div class="kpi-label">P(≥1 Quadra) Simulada</div><div class="kpi-val em">${(comQuadra / nSim * 100).toFixed(3)}%</div><div class="kpi-sub">${fmtInt(comQuadra)} em ${fmtInt(nSim)} sorteios</div></div>
+      <div class="kpi"><div class="kpi-label">P(≥1 Quina) Simulada</div><div class="kpi-val gold">${(comQuina / nSim * 100).toFixed(4)}%</div><div class="kpi-sub">${fmtInt(comQuina)} sorteios com Quina</div></div>
+      <div class="kpi"><div class="kpi-label">Média Quadras/Sorteio</div><div class="kpi-val">${(totQuadra / nSim).toFixed(5)}</div><div class="kpi-sub">Exata teórica: ${expQd.toFixed(5)}</div></div>
+      <div class="kpi"><div class="kpi-label">Média Quinas/Sorteio</div><div class="kpi-val">${(totQuina / nSim).toFixed(5)}</div><div class="kpi-sub">Exata teórica: ${expQi.toFixed(5)}</div></div>
+      <div class="kpi"><div class="kpi-label">Senas Sim. / Exata</div><div class="kpi-val">${comSena}</div><div class="kpi-sub">Exata: 1 em ${fmtInt(Math.round(met.chanceSena))} · ${ms}ms</div></div>
+    </div>
+    <div class="small"><strong>Distribuição do maior acerto na carteira em ${fmtInt(nSim)} sorteios:</strong>
+      0 acertos: ${fmtInt(maxHist[0])} · 1 acerto: ${fmtInt(maxHist[1])} · 2 acertos: ${fmtInt(maxHist[2])} · 3 acertos: ${fmtInt(maxHist[3])} · <strong>4 acertos: ${fmtInt(maxHist[4])}</strong> · <strong>5 acertos: ${fmtInt(maxHist[5])}</strong> · <strong>6 acertos: ${fmtInt(maxHist[6])}</strong>.
+    </div>
+  `;
+}
+
+/* ============================================================================
+ * ABA 5: MODALIDADES 6 A 20 E COMPARADOR A vs B
+ * ============================================================================ */
+function renderModalidades(orc) {
+  const tb = document.querySelector("#modTable tbody");
+  let html = "";
+  for (let n = 6; n <= 20; n++) {
+    const comb = C(n, 6);
+    const pr = precoMod(n);
+    const qtd = Math.floor(orc / pr);
+    const combTot = qtd * comb;
+    const sobra = orc - qtd * pr;
+    const p6 = probAcertos(n, 6), p5 = probAcertos(n, 5), p4 = probAcertos(n, 4);
+    const m6 = multPremios(n, 6), m5 = multPremios(n, 5), m4 = multPremios(n, 4);
+    html += `
+      <tr class="${qtd > 0 ? "row-hl" : ""}">
+        <td class="c"><strong>${n}</strong></td>
+        <td class="r">${fmtBRL(pr)}</td>
+        <td class="r">${fmtInt(comb)}</td>
+        <td class="r"><strong>${qtd}</strong></td>
+        <td class="r">${fmtInt(combTot)}</td>
+        <td class="r">${qtd > 0 ? fmtBRL(sobra) : "—"}</td>
+        <td class="r">1 em ${fmtInt(Math.round(1 / p6))}</td>
+        <td class="r">1 em ${fmtInt(Math.round(1 / p5))}</td>
+        <td class="r">1 em ${fmtInt(Math.round(1 / p4))}</td>
+        <td class="small">6→${m6.s}S+${m6.qi}Qi+${m6.qd}Qd · 5→${m5.qi}Qi+${m5.qd}Qd · 4→${m4.qd}Qd</td>
+      </tr>
+    `;
+  }
+  tb.innerHTML = html;
+}
+
+function renderAB() {
+  function calcSide(prefix) {
+    const q6 = +document.getElementById(prefix + "6").value || 0;
+    const q7 = +document.getElementById(prefix + "7").value || 0;
+    const q8 = +document.getElementById(prefix + "8").value || 0;
+    const q9 = +document.getElementById(prefix + "9").value || 0;
+    const custo = q6 * 6 + q7 * 42 + q8 * 168 + q9 * 504;
+    const comb = q6 * 1 + q7 * 7 + q8 * 28 + q9 * 84;
+    const jogos = q6 + q7 + q8 + q9;
+    const chance = comb > 0 ? "1 em " + fmtInt(Math.round(TOTAL_COMB / comb)) : "—";
+    const temMult = (q7 + q8 + q9) > 0;
+    return { custo, comb, jogos, chance, temMult };
+  }
+  const x = calcSide("cmpX"), y = calcSide("cmpY");
+  document.getElementById("cmpXOut").innerHTML = `<div class="small">Custo: <strong>${fmtBRL(x.custo)}</strong> · ${x.jogos} jogo(s) · <strong>${fmtInt(x.comb)}</strong> combinações · Sena: <strong>${x.chance}</strong></div>`;
+  document.getElementById("cmpYOut").innerHTML = `<div class="small">Custo: <strong>${fmtBRL(y.custo)}</strong> · ${y.jogos} jogo(s) · <strong>${fmtInt(y.comb)}</strong> combinações · Sena: <strong>${y.chance}</strong></div>`;
+
+  let msg = "";
+  if (x.comb === y.comb && x.comb > 0) {
+    msg = `<strong>Empate exato na Sena (${x.chance}):</strong> ambos compram ${fmtInt(x.comb)} combinações pelo mesmo custo (${fmtBRL(x.custo)}). A diferença: mais jogos simples cobrem mais dezenas e dão maior chance de acertar <em>ao menos uma</em> Quadra; apostas múltiplas concentram acertos e pagam múltiplas Quadras/Quinas simultaneamente quando acertam.`;
+  } else if (x.comb > y.comb) {
+    msg = `<strong>Cenário X</strong> compra <strong>${fmtInt(x.comb - y.comb)} combinações a mais</strong> (${x.chance} vs. ${y.chance}).`;
+  } else if (y.comb > x.comb) {
+    msg = `<strong>Cenário Y</strong> compra <strong>${fmtInt(y.comb - x.comb)} combinações a mais</strong> (${y.chance} vs. ${x.chance}).`;
+  } else {
+    msg = "Configure quantidades de apostas acima para comparar.";
+  }
+  document.getElementById("cmpVeredito").innerHTML = msg;
+}
+
+/* ============================================================================
+ * EVENTOS DE NAVEGAÇÃO, TEMA, ATALHOS E COUNTDOWN
+ * ============================================================================ */
+function switchTab(id) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + id).classList.add("active");
+  document.querySelector(`.nav-btn[data-tab="${id}"]`).classList.add("active");
+  if (id === "estatistica") setTimeout(drawFreqCanvas, 30);
+}
+
+function showGuide(n) {
+  [1, 2, 3].forEach(i => {
+    document.getElementById("guide-" + i).style.display = i === n ? "block" : "none";
+    document.getElementById("gBtn" + i).classList.toggle("active", i === n);
+  });
+}
+
+function applyPreset(orc, part, btn) {
+  document.getElementById("inOrc").value = orc;
+  document.getElementById("inPart").value = part;
+  document.getElementById("inReserva").value = 0;
+  document.querySelectorAll(".presets .chip").forEach(c => c.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  syncParticipantesCount(part);
+  gerarCarteira(false);
+}
+
+function onConfigChange() {
+  const part = Math.max(1, Math.min(100, parseInt(document.getElementById("inPart").value) || 1));
+  if (state.participantes.length !== part) syncParticipantesCount(part);
+  else igualarParticipantes(true);
+  gerarCarteira(true);
+}
+
+function onCompChange() {
+  const isCustom = document.getElementById("inComp").value === "custom";
+  document.getElementById("customPlanBox").style.display = isCustom ? "block" : "none";
+  gerarCarteira(false);
+}
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  root.setAttribute("data-theme", next);
+  document.getElementById("themeBtn").textContent = next === "dark" ? "☀️ Claro" : "🌙 Escuro";
+  setTimeout(drawFreqCanvas, 40);
+}
+
+function tickCountdown() {
+  const alvo = new Date("2027-01-01T11:00:00-03:00").getTime();
+  let d = alvo - Date.now();
+  const el = document.getElementById("cdPill");
+  if (d <= 0) { el.textContent = "🎉 Virada 3100: Sorteio realizado!"; return; }
+  const dias = Math.floor(d / 864e5); d -= dias * 864e5;
+  const h = Math.floor(d / 36e5); d -= h * 36e5;
+  const m = Math.floor(d / 6e4); d -= m * 6e4;
+  const s = Math.floor(d / 1e3);
+  el.textContent = `⏳ Virada 3100: ${dias}d ${pad2(h)}h ${pad2(m)}m ${pad2(s)}s`;
+}
+
+/* ============================================================================
+ * INICIALIZAÇÃO (R$ 200 / 4 PARTICIPANTES / CARTEIRA OTIMIZADA)
+ * ============================================================================ */
+tickCountdown();
+setInterval(tickCountdown, 1000);
+renderHeatmap();
+renderStatsTable();
+gerarCarteira(false);
+window.addEventListener("resize", () => {
+  if (document.getElementById("tab-estatistica").classList.contains("active")) drawFreqCanvas();
+});
+</script>
+</body>
+</html>

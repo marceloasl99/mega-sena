@@ -1,0 +1,742 @@
+# PROJETO: MEGA-SENA ANALYTICS & BOLÃO OPTIMIZER
+## Plataforma de análise estatística, planejamento financeiro e otimização de apostas
+
+### 1. PAPEL E OBJETIVO
+
+Atue como uma equipe multidisciplinar composta por:
+
+- Estatístico especializado em probabilidade e inferência estatística.
+- Cientista de dados especializado em análise de séries temporais.
+- Engenheiro de dados.
+- Especialista em otimização combinatória.
+- Desenvolvedor Python especializado em dashboards interativos.
+- Analista de planejamento financeiro de bolões.
+
+Desenvolva uma aplicação completa para analisar o histórico da Mega-Sena, estudar padrões estatísticos e auxiliar na construção de bolões com diferentes orçamentos e quantidades de participantes.
+
+O objetivo é responder três perguntas:
+
+1. O que podemos aprender estatisticamente com os resultados históricos da Mega-Sena?
+2. Como distribuir um orçamento entre diferentes modalidades de apostas?
+3. Qual combinação de apostas oferece a melhor utilização do dinheiro, considerando probabilidades, diversidade e divisão entre participantes?
+
+A aplicação deve permitir simular cenários e gerar combinações reais para registrar na CAIXA.
+
+---
+
+# 2. PRIMEIRA ETAPA OBRIGATÓRIA: LER A PESQUISA EXISTENTE
+
+Antes de iniciar qualquer análise ou desenvolvimento, localize e leia integralmente o arquivo:
+
+**`pesquisa_previa_mega_sena_2026.md`**
+
+Esse arquivo estará no mesmo diretório em que o projeto será executado.
+
+Ele contém a pesquisa preliminar realizada anteriormente, incluindo:
+
+- Histórico da Mega-Sena.
+- Frequência das 60 dezenas.
+- Rankings históricos.
+- Comparações entre períodos.
+- Informações sobre dezenas mais e menos sorteadas.
+- Análises estatísticas preliminares.
+- Probabilidades matemáticas.
+- Fontes consultadas.
+- Observações e limitações da pesquisa.
+
+### Instruções sobre o arquivo
+
+1. Leia o documento inteiro antes de iniciar o projeto.
+2. Utilize suas informações como ponto de partida.
+3. Verifique as fontes e atualidade dos dados.
+4. Identifique informações que precisam de confirmação.
+5. Não considere automaticamente corretos os resultados preliminares.
+6. Corrija eventuais inconsistências com os dados oficiais.
+7. Preserve as fontes e referências utilizadas.
+
+Se o arquivo não estiver disponível, informe claramente e não invente seu conteúdo.
+
+O documento deve ser tratado como pesquisa inicial, não como verdade estatística definitiva.
+
+---
+
+# 3. COLETA E ATUALIZAÇÃO DOS DADOS
+
+Obtenha o histórico completo da Mega-Sena desde o primeiro concurso de 1996 até o mais recente disponível.
+
+### Fontes prioritárias
+
+- CAIXA — Loterias: https://loterias.caixa.gov.br/
+- API e dados públicos disponibilizados pela CAIXA.
+- Bases históricas independentes para conferência.
+
+Para cada concurso, obtenha:
+
+- Número do concurso.
+- Data.
+- Seis dezenas sorteadas.
+- Identificação de concurso especial.
+- Informações de premiação, quando disponíveis.
+
+### Validação
+
+Verifique:
+
+- Concursos ausentes.
+- Resultados duplicados.
+- Dezenas inválidas.
+- Divergências entre fontes.
+- Atualidade dos registros.
+
+A aplicação deve permitir atualizar o histórico quando novos concursos forem realizados.
+
+Mantenha a base original separada da base tratada.
+
+---
+
+# 4. ANÁLISE ESTATÍSTICA
+
+Implemente uma análise completa das 60 dezenas.
+
+### Frequência histórica
+
+Para cada dezena:
+
+- Quantidade de aparições.
+- Frequência percentual.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- Taxas de serviço eventualmente aplicáveis.
+- Regras de divisão dos prêmios.
+
+Diferenciar:
+
+1. Bolão oficial registrado na CAIXA.
+2. Grupo informal que compartilha os custos.
+3. Compra individual de apostas por um participante.
+
+Priorizar o bolão oficial quando aplicável, com comprovantes individuais de cotas.
+
+Não pressupor que todas as configurações geradas podem ser registradas em um único bolão oficial. Verificar os limites operacionais atuais.
+
+---
+
+# 13. EXPORTAÇÃO E ENTREGÁVEIS
+
+O projeto deve permitir exportar:
+
+- Todas as combinações geradas em CSV.
+- Relatório de probabilidades.
+- Comparação entre estratégias.
+- Distribuição financeira entre participantes.
+- Relação de cotas.
+- Relatório estatístico em PDF.
+- Dados históricos tratados.
+
+Organize o projeto:
+
+```text
+mega-sena-analytics/
+│
+├── pesquisa_previa_mega_sena_2026.md
+├── README.md
+├── dashboard.py
+├── requirements.txt
+│
+├── data/
+│   ├── historico_original.csv
+│   └── historico_tratado.csv
+│
+├── modules/
+│   ├── coleta_dados.py
+│   ├── analise_estatistica.py
+│   ├── probabilidades.py
+│   ├── combinatoria.py
+│   ├── otimizador.py
+│   ├── gerador_apostas.py
+│   ├── simulador.py
+│   └── bolao.py
+│
+├── results/
+│   ├── relatorio_estatistico.pdf
+│   ├── apostas_geradas.csv
+│   └── comparacao_estrategias.csv
+│
+└── tests/
+    ├── test_probabilidades.py
+    ├── test_combinatoria.py
+    └── test_orcamento.py
+```
+
+---
+
+# 14. TESTES E GARANTIA DE QUALIDADE
+
+Antes de entregar, verificar:
+
+- Cálculos de combinações.
+- Preços oficiais.
+- Probabilidades.
+- Limites de orçamento.
+- Quantidade de participantes.
+- Divisão de cotas.
+- Ausência de combinações duplicadas.
+- Simulações.
+- Exportações.
+- Funcionamento de todos os filtros.
+- Atualização do histórico.
+
+Criar testes automatizados.
+
+Um orçamento nunca pode ser ultrapassado silenciosamente.
+
+Os resultados devem ser matematicamente reproduzíveis.
+
+---
+
+# 15. CONCLUSÃO E FILOSOFIA DO PROJETO
+
+Não quero apenas um gerador de números aleatórios.
+
+Quero uma ferramenta de análise e decisão que permita investigar o histórico, experimentar estratégias, avaliar custos e montar bolões de diferentes tamanhos.
+
+O mais importante é otimizar a utilização do dinheiro.
+
+A aplicação deverá demonstrar a diferença entre:
+
+- Probabilidade matemática.
+- Frequência histórica.
+- Diversificação.
+- Cobertura de combinações.
+- Estratégia de composição.
+- Custo por participante.
+- Distribuição de prêmios.
+
+**Não prometa ganhos e não invente vantagens estatísticas.**
+
+A plataforma deverá ser transparente sobre o que os dados demonstram e o que não podem demonstrar.
+
+### PRIMEIRA CONFIGURAÇÃO PADRÃO
+
+Ao abrir o dashboard pela primeira vez, carregar:
+
+- Orçamento: R$ 200.
+- Participantes: 4.
+- Contribuição individual: R$ 50.
+- Divisão: 25% para cada.
+- Comparação de apostas de 6 a 20 dezenas.
+- Estratégias aleatória, histórica, mista e otimizada.
+
+Apresentar imediatamente a recomendação para esse cenário, sem impedir que o usuário altere os parâmetros.
+
+**ENTREGA ESPERADA:** uma aplicação funcional, com dashboard interativo, análises reproduzíveis, simulador financeiro e gerador de apostas, utilizando obrigatoriamente a pesquisa preliminar fornecida como ponto de partida.

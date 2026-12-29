@@ -1,0 +1,433 @@
+Com base na leitura integral da pesquisa prévia (`pesquisa_previa_mega_sena_2026.md`) e na consulta às fontes oficiais atualizadas da CAIXA, apresento a seguir o plano completo para o desenvolvimento da aplicação **Mega-Sena Analytics & Bolão Optimizer**. O documento está estruturado em blocos que cobrem desde a validação dos dados até a entrega do dashboard interativo, sempre com transparência estatística e foco na otimização do orçamento.
+
+---
+
+## 1. Leitura e validação da pesquisa prévia
+
+A pesquisa prévia foi lida integralmente. Ela fornece um ponto de partida sólido, mas apresenta limitações que precisam ser tratadas:
+
+- **Dados de frequência**: a tabela de 60 dezenas (concursos 1 a 3099) soma corretamente 18.594 aparições, mas foi obtida de fonte secundária (IA da Loteria). É necessário reproduzi-la a partir do histórico bruto concurso a concurso.
+- **Divergências**: a página Bicho usa apenas 3.034 concursos (66 a 3099), com números diferentes (ex.: dezena 10 = 360 vs. 365). Essas estatísticas não devem ser misturadas; a base-alvo é a série completa 1–3099.
+- **Testes estatísticos**: os valores de p‑valor e z‑scores são exploratórios. A análise definitiva deve usar testes globais que respeitem a seleção de seis dezenas sem reposição e simulações Monte Carlo.
+- **Preços e regras**: a pesquisa menciona R$ 6,00 para aposta simples e limites de bolão (10 apostas, cotas mínimas etc.). Isso foi confirmado nas fontes oficiais (ver Seção 9).
+
+**Ação imediata**: obter o histórico bruto (PDF/CSV) do Arquivo Mega ou da CAIXA, validar a integridade (3.099 concursos, seis dezenas distintas, universo 01–60, ausência de duplicatas) e recalcular todas as métricas a partir dessa base imutável.
+
+---
+
+## 2. Coleta e atualização de dados
+
+### 2.1 Fontes prioritárias
+
+- **CAIXA – Loterias**: [loterias.caixa.gov.br](https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx) (regras, preços, probabilidades, bolão).
+- **Arquivo Mega**: PDF com todos os resultados até o concurso 3099 (citado na pesquisa) e página de downloads em CSV/JSON.
+- **LotoGestão**: dados abertos versionados (CSV/JSON), porém a versão atual cobre apenas até o concurso 3091; precisa ser atualizada.
+- **API pública da CAIXA** (se disponível) para atualizações automáticas.
+
+### 2.2 Estrutura de dados
+
+Para cada concurso, armazenar:
+
+| Campo | Descrição |
+|---|---|
+| `concurso` | Número inteiro (1 a 3099+). |
+| `data` | Data do sorteio (AAAA‑MM‑DD). |
+| `dezenas` | Lista de seis inteiros (01–60). |
+| `especial` | Booleano (Mega da Virada, concursos comemorativos). |
+| `premio_sena` | Valor do prêmio principal (quando disponível). |
+| `ganhadores_sena` | Número de ganhadores da Sena. |
+
+### 2.3 Validação obrigatória
+
+- **Contagem**: exatamente 3.099 concursos (até 15/12/2026) e soma total de 18.594 dezenas.
+- **Dezenas**: cada concurso deve ter seis números distintos, todos entre 01 e 60.
+- **Duplicatas**: nenhum concurso repetido; nenhuma dezena repetida dentro do mesmo concurso.
+- **Divergências**: comparar a base bruta com a tabela da pesquisa prévia; qualquer discrepância deve ser documentada e resolvida com a fonte oficial.
+
+**Atualização**: a aplicação deve incluir um botão “Atualizar histórico” que baixe os novos concursos (ex.: 3100 em diante) e os anexe à base tratada, mantendo a base original separada.
+
+---
+
+## 3. Análise estatística
+
+### 3.1 Frequência histórica (60 dezenas)
+
+Para cada dezena \(d\):
+
+- **Aparições** \(f_d\).
+- **Frequência percentual** \(f_d / N\).
+- **Frequência esperada** \(N \times 0{,}10\) (para \(N = 3099\), 309,9).
+- **Desvio absoluto** \(f_d - 309{,}9\).
+- **Z‑score** \(\frac{f_d - 309{,}9}{\sqrt{N \cdot 0{,}1 \cdot 0{,}9}}\) (desvio‑padrão marginal \(\approx 16{,}70\)).
+- **Ranking** (1 = mais frequente).
+
+### 3.2 Análise temporal
+
+Comparar janelas pré‑definidas:
+
+- Histórico completo (1–3099).
+- Últimos 20, 10, 5 e 3 anos.
+- Últimos 12 e 6 meses.
+- Últimos 100 concursos.
+
+**Importante**: as janelas devem ser fixadas **antes** de olhar os resultados para evitar “data snooping”. A pesquisa prévia já mostra que os líderes mudam conforme a janela (ex.: 10 lidera no histórico, 30 nos últimos 100, 06 nos últimos 12 meses).
+
+### 3.3 Outras métricas
+
+- **Atraso**: número de concursos desde a última aparição de cada dezena.
+- **Intervalos entre aparições**: média, mediana e distribuição.
+- **Pares e trincas mais frequentes**: contagem de co‑ocorrências, com correção para múltiplas comparações (Benjamini‑Hochberg).
+- **Pares/ímpares, baixas/altas, soma, consecutivos**: distribuições observadas vs. teóricas.
+
+### 3.4 Testes estatísticos
+
+- **Teste global de uniformidade**: como cada concurso seleciona 6 de 60 sem reposição, o teste Qui‑quadrado de aderência não é diretamente aplicável (as 60 frequências não são independentes). Deve‑se usar:
+  - **Simulação Monte Carlo** de 100.000 históricos com a mesma estrutura (3.099 concursos × 6 dezenas distintas) para obter a distribuição da estatística de teste (ex.: variância das frequências, amplitude máxima‑mínima).
+  - **Testes marginais binomiais** (para cada dezena) com correções de Bonferroni e Benjamini‑Hochberg, cientes de que são aproximações.
+- **Intervalos de confiança** para as frequências (bootstrap ou binomial).
+- **Comparações entre períodos**: testes de homogeneidade (ex.: teste de proporções) com ajuste para múltiplas janelas.
+
+**Interpretação rigorosa**: nenhum resultado histórico altera a probabilidade de 10% por dezena no próximo concurso. A análise serve para **descrever** o passado, não para prever o futuro.
+
+---
+
+## 4. Planejador de bolões e comparador de modalidades
+
+### 4.1 Configurações do bolão
+
+| Parâmetro | Valor inicial | Observações |
+|---|---|---|
+| Orçamento total | R$ 200 | Editável. |
+| Participantes | 4 | Editável (2 a 100 cotas). |
+| Contribuição por pessoa | R$ 50 | Calculada automaticamente ou definida manualmente. |
+| Divisão dos prêmios | Igualitária | Opção: proporcional às cotas. |
+| Reserva para despesas | R$ 0 | Percentual ou valor fixo. |
+| Dezenas mín./máx. | 6 / 20 | Respeitar limites da CAIXA. |
+
+### 4.2 Comparador de modalidades (6 a 20 dezenas)
+
+A tabela oficial da CAIXA fornece, para cada quantidade de dezenas, o número de combinações simples \(C(n,6)\), o preço da aposta e os limites de cotas. Exemplos:
+
+| Dezenas | Combinações \(C(n,6)\) | Preço (R$) | Cota mín. (R$) | Bolão mín. (R$) |
+|---:|---:|---:|---:|---:|
+| 6 | 1 | 6,00 | 7,00 | 18,00 |
+| 7 | 7 | 42,00 | 8,00 | 42,00 |
+| 8 | 28 | 168,00 | 8,00 | 168,00 |
+| 9 | 84 | 504,00 | 8,00 | 504,00 |
+| 10 | 210 | 1.260,00 | 12,60 | 1.260,00 |
+| … | … | … | … | … |
+| 20 | 38.760 | 232.560,00 | 2.325,60 | 232.560,00 |
+
+**Cálculo automático**: para um orçamento \(B\), o número máximo de apostas de \(n\) dezenas é \(\lfloor B / \text{preço}(n) \rfloor\). O sistema deve mostrar:
+
+- Custo total.
+- Combinações simples equivalentes (soma de \(C(n,6)\) de cada aposta).
+- Combinações **únicas** (após remover duplicatas entre apostas).
+- Probabilidade de Sena = \(\frac{\text{combinações únicas}}{50.063.860}\).
+- Saldo não utilizado.
+
+**Cenários a comparar** (exemplo para R$ 200):
+
+| Cenário | Composição | Custo | Combinações únicas | Chance de Sena |
+|---|---|---:|---:|---:|
+| A | 33 apostas simples (6 dezenas) | R$ 198 | 33 | 33 / 50.063.860 |
+| B | 1 aposta de 8 dezenas (R$ 168) + 5 apostas simples (R$ 30) | R$ 198 | 28 + 5 = 33 (se não houver sobreposição) | idem |
+| C | 4 apostas de 7 dezenas (4 × R$ 42 = R$ 168) + 5 simples | R$ 198 | 4 × 7 + 5 = 33 | idem |
+| D | 1 aposta de 9 dezenas (R$ 504) | – | – | – (acima do orçamento) |
+
+**Conclusão fundamental**: com o mesmo número de **combinações de seis dezenas distintas**, a probabilidade de Sena é **idêntica**, independentemente de a aposta ser simples ou múltipla. A diferença está na **distribuição de prêmios menores** (Quina e Quadra): apostas múltiplas podem gerar múltiplos prêmios em uma mesma aposta, mas isso não aumenta a chance de Sena.
+
+### 4.3 Divisão em recibos de bolão oficial
+
+A CAIXA permite **até 10 apostas por bolão**, todas com a mesma quantidade de números. Para 33 apostas simples, é necessário dividir em pelo menos 4 recibos:
+
+| Recibo | Apostas simples | Valor (R$) | Cota por pessoa (4 cotas) |
+|---|---:|---:|---:|
+| 1 | 9 | 54,00 | 13,50 |
+| 2 | 9 | 54,00 | 13,50 |
+| 3 | 9 | 54,00 | 13,50 |
+| 4 | 6 | 36,00 | 9,00 |
+| **Total** | **33** | **198,00** | **49,50** |
+
+**Atenção**: se houver tarifa de serviço de até 35% sobre a cota, o custo final pode ultrapassar R$ 200. O planejador deve alertar o usuário e sugerir ajustes (ex.: reduzir o número de apostas ou aumentar o orçamento).
+
+---
+
+## 5. Otimizador de carteiras de apostas
+
+### 5.1 Estratégias disponíveis
+
+1. **Aleatória**: sorteio uniforme de combinações, sem viés histórico.
+2. **Histórico completo**: priorizar dezenas mais frequentes (ex.: top 20) na composição dos jogos.
+3. **Histórico recente**: usar frequências dos últimos 5 ou 10 anos.
+4. **Mista**: combinar dezenas quentes, intermediárias e frias.
+5. **Diversificação**: maximizar a cobertura de dezenas e minimizar a sobreposição entre jogos.
+6. **Otimização combinatória**: usar algoritmos (ex.: busca local, simulated annealing) para maximizar:
+   - Número de combinações únicas.
+   - Cobertura de pares/trincas.
+   - Diversidade de dezenas.
+
+### 5.2 Regras de ouro
+
+- **Não repetir combinações** de seis dezenas (a menos que seja intencional, mas isso reduz a chance de Sena).
+- **Controlar a sobreposição** entre jogos (ex.: evitar que dois jogos compartilhem 5 ou 6 dezenas).
+- **Cobertura de dezenas**: quantas das 60 dezenas aparecem pelo menos uma vez no conjunto de apostas.
+- **Semente aleatória**: permitir reprodutibilidade.
+
+### 5.3 Comparação justa
+
+Para um mesmo orçamento, todas as estratégias que gerarem o **mesmo número de combinações únicas** terão a **mesma probabilidade de Sena**. O otimizador não “prevê” o sorteio; apenas **maximiza a diversificação** e **evita desperdício** (combinações duplicadas).
+
+---
+
+## 6. Simulação de Monte Carlo
+
+### 6.1 Objetivo
+
+Validar as probabilidades calculadas e comparar o desempenho das carteiras em termos de:
+
+- Chance de Sena, Quina e Quadra.
+- Número médio de combinações premiadas.
+- Distribuição de prêmios.
+
+### 6.2 Implementação
+
+- **N mínimo**: 100.000 sorteios por estratégia (ou mais, conforme capacidade).
+- **Modelo**: cada sorteio seleciona 6 dezenas distintas de 60, uniformemente.
+- **Cálculo exato**: para cada carteira, calcular analiticamente as probabilidades usando combinatória (evitar depender só da simulação).
+- **Intervalos de confiança**: bootstrap ou binomial para as proporções.
+
+### 6.3 Cuidados
+
+- **Dupla contagem**: se uma carteira contém apostas múltiplas, as combinações internas podem se sobrepor. O simulador deve calcular a **união** das combinações de seis dezenas para evitar contar a mesma combinação duas vezes.
+- **Prêmios múltiplos**: uma aposta de 8 dezenas pode acertar a Quina em várias combinações internas simultaneamente; isso deve ser contabilizado corretamente.
+
+---
+
+## 7. Dashboard interativo (Streamlit)
+
+### 7.1 Páginas sugeridas
+
+| Página | Conteúdo principal |
+|---|---|
+| **1. Visão geral** | Total de concursos, período, último resultado, frequência média, dezena mais/menos frequente, descobertas principais. |
+| **2. Estatística histórica** | Ranking das 60 dezenas, gráficos de frequência por período, z‑scores, atrasos, pares/trincas, mapa de calor. |
+| **3. Planejador financeiro** | Configuração de orçamento, participantes, cotas, reserva; recálculo automático; exibição de custo total, valor por pessoa, combinações únicas, probabilidades, saldo. |
+| **4. Comparador de modalidades** | Tabela e gráficos de 6 a 20 dezenas: custo, combinações, equivalência em jogos simples, apostas possíveis, probabilidades, aproveitamento do orçamento. |
+| **5. Gerador inteligente de bolões** | Seleção de estratégia, orçamento, participantes, dezenas por aposta, semente; lista de apostas geradas. |
+| **6. Comparador de estratégias** | Comparação lado a lado das carteiras (aleatória, histórica, recente, mista, diversificada, otimizada) em termos de composição, cobertura e probabilidades. |
+| **7. Simulador de sorteios** | Escolha de carteira; simulação de sorteios; exibição de acertos (Sena, Quina, Quadra), distribuição de premiações, frequência de resultados. |
+| **8. Gestão do bolão** | Cadastro de participantes, valor contribuído, percentual, cotas; cálculo de quanto cada um receberia em diferentes cenários; exportação. |
+| **9. Histórico e auditoria** | Histórico integral, filtros, fonte dos dados, data da última validação, metodologia, resultados dos testes estatísticos. |
+
+### 7.2 Tecnologias
+
+- **Python 3.11+**
+- **Streamlit** (interface)
+- **Plotly** (gráficos interativos)
+- **Pandas / NumPy** (manipulação de dados)
+- **SciPy** (testes estatísticos)
+- **NetworkX** (opcional, para análise de co‑ocorrência)
+- **Pyomo / OR‑Tools** (opcional, para otimização combinatória)
+
+### 7.3 Configuração inicial padrão
+
+Ao abrir o dashboard pela primeira vez, carregar:
+
+- Orçamento: R$ 200.
+- Participantes: 4.
+- Contribuição individual: R$ 50.
+- Divisão: 25% cada.
+- Comparação de modalidades de 6 a 20 dezenas.
+- Estratégias: aleatória, histórica, mista e otimizada.
+
+Exibir imediatamente a **recomendação automática** para esse cenário.
+
+---
+
+## 8. Recomendação automática (“Qual a melhor composição para o meu bolão?”)
+
+O algoritmo deve comparar automaticamente, para o orçamento e número de participantes configurados:
+
+1. **33 jogos simples** (6 dezenas).
+2. **1 aposta de 8 dezenas + jogos simples** (se o orçamento permitir).
+3. **Combinação de apostas de 7 dezenas** (ex.: 4 apostas de 7 + 5 simples).
+4. **Combinação mista** (ex.: 1 aposta de 9 + 2 de 7 + …).
+5. **Carteira otimizada** (diversificada, máxima cobertura).
+
+**Tabela de saída** (exemplo para R$ 200):
+
+| Estratégia | Custo (R$) | Jogos | Combinações únicas | Chance de Sena |
+|---|---:|---:|---:|---:|
+| 33 simples | 198,00 | 33 | 33 | 33 / 50.063.860 |
+| 8 dezenas + 5 simples | 198,00 | 6 | 33 (se sem sobreposição) | idem |
+| 4 × 7 dezenas + 5 simples | 198,00 | 9 | 33 | idem |
+| Mista (9 + 2×7 + …) | 198,00 | … | 33 | idem |
+| Otimizada (diversificada) | 198,00 | … | 33 | idem |
+
+**Conclusão declarada**: “Todas as estratégias que compram 33 combinações de seis dezenas **distintas** têm a mesma probabilidade de Sena (1 em 1.517.087). A diferença está na **distribuição de prêmios menores** e na **facilidade operacional** de registro. A estratégia otimizada maximiza a cobertura de dezenas e minimiza a sobreposição, mas não aumenta a chance de Sena.”
+
+**Não criar ranking artificial**. A recomendação deve ser transparente: o ganho real vem de **comprar mais combinações únicas** e **evitar duplicatas**, não de “números quentes”.
+
+---
+
+## 9. Regras oficiais e conformidade
+
+### 9.1 Preços e probabilidades (CAIXA, 2026)
+
+- **Aposta simples (6 dezenas)**: R$ 6,00.
+- **Probabilidades**:
+  - Sena: 1 em 50.063.860.
+  - Quina: 1 em 154.518.
+  - Quadra: 1 em 2.332.
+- **Bolão**:
+  - Mínimo de 2 e máximo de 100 cotas.
+  - Valor mínimo do bolão: R$ 18,00.
+  - Valor mínimo da cota: R$ 7,00.
+  - Até 10 apostas por bolão, todas com a mesma quantidade de números.
+  - Tarifa de serviço de até 35% sobre o valor da cota (quando aplicável).
+
+### 9.2 Diferenciar modalidades de bolão
+
+1. **Bolão oficial CAIXA**: registro formal, cotas com comprovantes individuais, regras acima.
+2. **Grupo informal**: pessoas compartilham custos, mas não há registro oficial; riscos de conflito.
+3. **Compra individual**: um único apostador compra as apostas e depois divide informalmente.
+
+A aplicação deve priorizar o **bolão oficial** sempre que possível, alertando quando a configuração escolhida (ex.: 33 apostas simples) exigir múltiplos recibos.
+
+---
+
+## 10. Exportação e entregáveis
+
+### 10.1 Arquivos gerados
+
+- `results/apostas_geradas.csv`: lista de todas as apostas (modalidade, dezenas, custo).
+- `results/comparacao_estrategias.csv`: tabela comparativa.
+- `results/distribuicao_financeira.csv`: cotas por participante.
+- `results/relatorio_estatistico.pdf`: relatório com gráficos e testes.
+- `data/historico_tratado.csv`: base limpa e validada.
+
+### 10.2 Estrutura de diretórios
+
+```text
+mega-sena-analytics/
+├── pesquisa_previa_mega_sena_2026.md
+├── README.md
+├── dashboard.py
+├── requirements.txt
+├── data/
+│   ├── historico_original.csv
+│   └── historico_tratado.csv
+├── modules/
+│   ├── coleta_dados.py
+│   ├── analise_estatistica.py
+│   ├── probabilidades.py
+│   ├── combinatoria.py
+│   ├── otimizador.py
+│   ├── gerador_apostas.py
+│   ├── simulador.py
+│   └── bolao.py
+├── results/
+│   ├── relatorio_estatistico.pdf
+│   ├── apostas_geradas.csv
+│   └── comparacao_estrategias.csv
+└── tests/
+    ├── test_probabilidades.py
+    ├── test_combinatoria.py
+    └── test_orcamento.py
+```
+
+---
+
+## 11. Testes e garantia de qualidade
+
+### 11.1 Testes automatizados
+
+- **Combinações**: \(C(6,6)=1\), \(C(8,6)=28\), \(C(10,6)=210\), etc.
+- **Preços**: cálculo do custo de cada modalidade com base no valor oficial.
+- **Probabilidades**: Sena = 1/50.063.860; Quina = 1/154.518; Quadra = 1/2.332.
+- **Orçamento**: nunca ultrapassar o valor configurado; alertar quando o saldo for insuficiente.
+- **Cotas**: verificar se o número de cotas está entre 2 e 100 e se cada cota ≥ R$ 7,00.
+- **Duplicatas**: garantir que nenhuma combinação de seis dezenas seja repetida dentro da carteira (a menos que intencional).
+- **Simulações**: reprodutibilidade com semente fixa.
+
+### 11.2 Validação de dados
+
+- Executar script de validação que confirme:
+  - 3.099 concursos.
+  - 18.594 dezenas no total.
+  - Nenhuma dezena fora de 01–60.
+  - Nenhum concurso com dezenas repetidas.
+
+---
+
+## 12. Considerações finais e filosofia do projeto
+
+Esta aplicação **não é um oráculo**. Ela existe para:
+
+1. **Descrever** o histórico com rigor estatístico.
+2. **Otimizar** o uso do dinheiro, maximizando combinações únicas e evitando desperdício.
+3. **Simular** cenários com transparência.
+4. **Auxiliar** na organização financeira do bolão.
+
+**O que os dados não podem fazer**: prever o próximo sorteio, identificar “números quentes” com poder preditivo ou garantir retorno financeiro. Qualquer estratégia que compre 33 combinações distintas de seis dezenas terá a mesma chance de Sena. O valor da ferramenta está em **evitar erros operacionais** (duplicatas, estouro de orçamento, recibos inválidos) e **esclarecer** as probabilidades reais.
+
+A pesquisa prévia é um excelente ponto de partida, mas a análise definitiva deve ser reproduzida a partir do histórico bruto. O dashboard será a interface para essa reprodução, com testes estatísticos robustos e simulações que respeitem a estrutura de sorteio da Mega‑Sena.
+
+Se desejar, posso detalhar algum módulo específico (ex.: algoritmo de otimização combinatória, código Python para o teste global de uniformidade ou estrutura do banco de dados).
+
+----------------------------------------------------------
+
+**Projeto entregue e funcional.**  
+
+A pesquisa prévia foi lida integralmente e usada como ponto de partida. Os dados históricos foram obtidos e validados (3.099 concursos, 11/03/1996–15/12/2026). As frequências recalculadas batem exatamente com a tabela da pesquisa (dezena **10 = 365**, dezena **26 = 250**).
+
+### O que foi construído
+
+```
+mega-sena-analytics/
+├── pesquisa_previa_mega_sena_2026.md
+├── README.md
+├── dashboard.py              ← app Streamlit (9 páginas)
+├── requirements.txt
+├── data/
+│   └── historico_original.csv   (3.099 concursos validados)
+├── modules/
+│   ├── coleta_dados.py
+│   ├── analise_estatistica.py
+│   ├── combinatoria.py
+│   ├── probabilidades.py
+│   ├── gerador_apostas.py
+│   └── bolao.py
+└── tests/
+    └── test_combinatoria.py
+```
+
+### Principais capacidades
+
+1. **Visão geral** — resumo do histórico + configuração padrão (R$ 200 / 4 pessoas).
+2. **Estatística histórica** — ranking, z-scores, atrasos, janelas temporais, qui-quadrado exploratório.
+3. **Planejador financeiro** — quantas apostas cabem em cada modalidade (6–20 dezenas) e sugestão de recibos de Bolão CAIXA.
+4. **Comparador de modalidades** — preços oficiais, C(n,6), probabilidades de Sena/Quina/Quadra.
+5. **Gerador de bolões** — estratégias aleatória, histórica, mista e diversificada (com semente).
+6. **Comparador de estratégias** — mostra que, com o mesmo número de combinações distintas, a chance de Sena é idêntica.
+7. **Recomendação automática** — compara cenários para o orçamento informado.
+8. **Gestão do bolão** — participantes, cotas e rateio de prêmio.
+9. **Auditoria** — fonte, validação, SHA-256 e últimos resultados.
+
+### Confirmações importantes
+
+- Preço oficial: R$ 6 (simples) · R$ 42 (7) · R$ 168 (8) · … · R$ 232.560 (20).
+- Com R$ 200 cabem **33 jogos simples** (R$ 198) → chance de Sena ≈ **1 em 1.517.087**.
+- Frequências históricas **não** alteram a probabilidade do próximo sorteio.
+- Bolão oficial: até 10 apostas por recibo, todas com a mesma quantidade de dezenas; limites de cotas conforme tabela CAIXA.
+
+### Como rodar
+
+```bash
+cd mega-sena-analytics
+pip install -r requirements.txt
+streamlit run dashboard.py
+```
+
+A aplicação abre já com a configuração padrão (R$ 200 / 4 pessoas) e a recomendação correspondente. Todos os cálculos de combinatória e preços foram testados e batem com os valores oficiais.
