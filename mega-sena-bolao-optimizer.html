@@ -385,6 +385,216 @@
     .volante, .heatmap { grid-template-columns: repeat(6, 1fr); }
     .bets-grid { grid-template-columns: 1fr; }
   }
+
+  /* ==========================================================================
+     v2 · FULL-BLEED + COCKPIT EM TELA ÚNICA (ZERO ROLAGEM NA PÁGINA)
+     ========================================================================== */
+  /* 1) nada de largura máxima centralizada */
+  .topbar-inner, .nav-inner, main, footer { max-width: none; }
+
+  #cockpit { display: none; }
+  #panelStash { display: none !important; }
+
+  /* 2) modo cockpit (desktop): body sem rolagem, main ocupa o resto da tela */
+  body.cockpit { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+  body.cockpit .topbar { padding: 5px 14px; flex: 0 0 auto; }
+  body.cockpit .brand-logo { width: 28px; height: 28px; font-size: 15px; }
+  body.cockpit .brand h1 { font-size: 0.95rem; }
+  body.cockpit .brand small { font-size: 0.67rem; }
+  body.cockpit .cd-pill { padding: 2px 9px; font-size: 0.7rem; }
+  body.cockpit .icon-btn { padding: 3px 8px; font-size: 0.7rem; }
+  body.cockpit .nav-wrap { position: static; flex: 0 0 auto; }
+  body.cockpit .nav-inner { padding: 3px 12px; gap: 4px; flex-wrap: nowrap; }
+  body.cockpit .nav-btn { padding: 4px 6px; font-size: 0.73rem; overflow: hidden; text-overflow: ellipsis; }
+  body.cockpit main { flex: 1 1 auto; min-height: 0; margin: 0; padding: 8px 12px; overflow: hidden; }
+  body.cockpit footer { flex: 0 0 auto; margin: 0; padding: 4px 14px; font-size: 0.64rem; border-top: 1px solid var(--border); }
+  body.cockpit section.tab { display: none !important; }
+
+  /* 3) grade do cockpit: 12 colunas x 6 linhas */
+  body.cockpit #cockpit {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+    height: 100%;
+    grid-auto-flow: dense;
+  }
+
+  /* 4) cartões (painéis) que se ajustam à célula sem gerar rolagem */
+  body.cockpit #cockpit > .panel {
+    margin: 0;
+    padding: 8px 10px;
+    min-height: 0;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: none;
+  }
+  body.cockpit #cockpit > .panel > * { flex: 0 0 auto; min-height: 0; }
+  body.cockpit #cockpit > .panel > .table-wrap { flex: 1 1 auto; min-height: 52px; overflow: hidden; }
+  body.cockpit #cockpit > .panel > .bets-grid { flex: 1 1 auto; min-height: 0; overflow: hidden; align-content: start; }
+  body.cockpit #cockpit > .panel > .heatmap { flex: 1 1 auto; min-height: 0; overflow: hidden; align-content: start; }
+  body.cockpit #cockpit > .panel > .steps { flex: 1 1 auto; min-height: 0; overflow: hidden; align-content: start; }
+  body.cockpit #cockpit > .panel > .panel-head { margin-bottom: 5px; gap: 5px; flex-wrap: nowrap; }
+  body.cockpit #cockpit > .panel > .panel-title { margin-bottom: 4px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  body.cockpit #cockpit > .panel > .panel-head > .btn-row { flex-wrap: nowrap; overflow: hidden; margin: 0; }
+  body.cockpit #cockpit > .panel > .panel-head .btn-sm { padding: 2px 5px; font-size: 0.62rem; }
+  body.cockpit #cockpit > .panel > .panel-head > .tag { flex: 0 0 auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* cartões que precisam de espaço extra: enxuga textos longos só na visão cockpit */
+  body.cockpit #cockpit #p-rodas > .callout { display: none; }
+  body.cockpit #cockpit #p-recibos > .small { display: none; }
+  body.cockpit #cockpit .form-grid { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 5px; }
+  body.cockpit #cockpit .kpi-strip { grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 6px; margin-bottom: 6px; }
+  /* saídas longas (roda, popularidade, EV) também sem rolagem interna */
+  body.cockpit #cockpit #rodaOut,
+  body.cockpit #cockpit #popOut,
+  body.cockpit #cockpit #evOut,
+  body.cockpit #cockpit #mcOut { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  body.cockpit #cockpit #rodaOut > *,
+  body.cockpit #cockpit #popOut > *,
+  body.cockpit #cockpit #evOut > *,
+  body.cockpit #cockpit #mcOut > * { flex: 0 0 auto; min-height: 0; }
+  body.cockpit #cockpit #rodaOut .table-wrap,
+  body.cockpit #cockpit #popOut .table-wrap,
+  body.cockpit #cockpit #evOut .table-wrap,
+  body.cockpit #cockpit #mcOut .table-wrap { flex: 1 1 auto; min-height: 0; max-height: none !important; overflow: hidden !important; }
+  body.cockpit #cockpit #rodaOut .kpi-strip,
+  body.cockpit #cockpit #popOut .kpi-strip,
+  body.cockpit #cockpit #evOut .kpi-strip { grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 5px; margin-bottom: 5px; }
+
+  /* 5) densidade compacta (legível) */
+  body.cockpit #cockpit .panel-title { font-size: 0.8rem; }
+  body.cockpit #cockpit .panel-head .tag, body.cockpit #cockpit .tag { font-size: 0.62rem; padding: 1px 6px; }
+  body.cockpit #cockpit th { padding: 3px 6px; font-size: 0.62rem; line-height: 1.1; }
+  body.cockpit #cockpit td { padding: 2px 6px; font-size: 0.71rem; line-height: 1.15; }
+  body.cockpit #cockpit .callout { font-size: 0.73rem; padding: 5px 8px; margin: 4px 0; }
+  body.cockpit #cockpit .small { font-size: 0.68rem; }
+  body.cockpit #cockpit .field label { font-size: 0.6rem; margin-bottom: 2px; }
+  body.cockpit #cockpit .field input, body.cockpit #cockpit .field select { padding: 4px 6px; font-size: 0.74rem; }
+  body.cockpit #cockpit .form-grid { gap: 6px; }
+  body.cockpit #cockpit .btn { padding: 4px 8px; font-size: 0.72rem; }
+  body.cockpit #cockpit .btn-sm { padding: 3px 6px; font-size: 0.68rem; }
+  body.cockpit #cockpit .btn-row { gap: 5px; margin-top: 6px; }
+  body.cockpit #cockpit .chip { padding: 3px 8px; font-size: 0.68rem; }
+  body.cockpit #cockpit .presets { gap: 4px; margin-bottom: 6px; }
+  body.cockpit #cockpit .ball { width: 21px; height: 21px; font-size: 0.66rem; }
+  body.cockpit #cockpit .balls { gap: 3px; }
+  body.cockpit #cockpit .bet-card { padding: 5px 7px; gap: 4px; }
+  body.cockpit #cockpit .bet-top { font-size: 0.68rem; }
+  body.cockpit #cockpit .bets-grid { grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 6px; max-height: none; padding-right: 0; }
+  body.cockpit #cockpit .steps li { padding: 6px 8px 6px 34px; font-size: 0.74rem; }
+  body.cockpit #cockpit .steps li::before { width: 19px; height: 19px; font-size: 0.66rem; left: 7px; top: 6px; }
+  body.cockpit #cockpit .hm-cell { padding: 3px 1px; font-size: 0.62rem; }
+  body.cockpit #cockpit .hm-cell strong { font-size: 0.7rem; }
+  body.cockpit #cockpit .hm-cell span { font-size: 0.56rem; }
+  body.cockpit #cockpit .table-wrap { overflow-x: hidden; }
+
+  /* 6) KPI strip como célula do cockpit */
+  body.cockpit #cockpit > .kpi-strip {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    align-content: stretch;
+  }
+  body.cockpit #cockpit > .kpi-strip .kpi { padding: 5px 7px; overflow: hidden; min-width: 0; }
+  body.cockpit #cockpit > .kpi-strip .kpi-label { font-size: 0.56rem; }
+  body.cockpit #cockpit > .kpi-strip .kpi-val { font-size: 0.92rem; margin-top: 1px; }
+  body.cockpit #cockpit > .kpi-strip .kpi-sub { font-size: 0.56rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* 6b) cards que precisam de ar: esconde o texto longo só no cockpit */
+  body.cockpit #cockpit #p-ev > .small,
+  body.cockpit #cockpit #p-heat > .small,
+  body.cockpit #cockpit #p-recom > .small { display: none; }
+  body.cockpit #cockpit #p-heat > .heatmap {
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+    height: 100%;
+  }
+  body.cockpit #cockpit #p-heat > .heatmap .hm-cell {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 0; overflow: hidden; padding: 0 1px;
+  }
+  body.cockpit #cockpit #p-ev .kpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  body.cockpit #cockpit #p-ev .kpi-val { font-size: 0.8rem; }
+  body.cockpit #cockpit #p-ev .kpi { padding: 3px 5px; }
+  body.cockpit #cockpit #p-ev .kpi-label { font-size: 0.5rem; }
+  body.cockpit #cockpit #p-ev .kpi-sub { display: none; }
+  body.cockpit #cockpit #evOut .small { display: none; }
+  body.cockpit #cockpit #p-ev .callout { font-size: 0.62rem; padding: 4px 6px; margin: 4px 0 0; line-height: 1.25;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  body.cockpit #cockpit #p-rodas > .small,
+  body.cockpit #cockpit #p-mod > .small { display: none; }
+  body.cockpit #cockpit #rodaOut .kpi-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  body.cockpit #cockpit #rodaOut .kpi { padding: 3px 5px; }
+  body.cockpit #cockpit #rodaOut .kpi-val { font-size: 0.78rem; }
+  body.cockpit #cockpit #rodaOut .kpi-label { font-size: 0.5rem; }
+  body.cockpit #cockpit #rodaOut .kpi-sub { display: none; }
+  body.cockpit #cockpit #rodaOut .table-wrap { max-height: 58px; }
+  body.cockpit #cockpit #rodaOut > .small,
+  body.cockpit #cockpit #rodaOut .small:last-child {
+    font-size: 0.6rem; line-height: 1.2; max-height: 2.5em; overflow: hidden;
+  }
+
+  /* 6c) telas mais baixas (1366x768, 1280x720): enxuga ainda mais em vez de cortar */
+  @media (max-height: 880px) {
+    body.cockpit #cockpit > .panel { padding: 6px 8px; }
+    body.cockpit #cockpit #p-sim-cfg > .presets { display: none; }
+    body.cockpit #cockpit #p-sim-cfg .form-grid { gap: 4px; }
+    body.cockpit #cockpit #p-sim-cfg .btn-row { margin-top: 4px; gap: 4px; }
+    body.cockpit #cockpit #p-sim-cfg .btn { padding: 3px 7px; font-size: 0.68rem; }
+    body.cockpit #cockpit #p-carteira > .small { display: none; }
+    body.cockpit #cockpit #p-recom .callout { font-size: 0.66rem; padding: 4px 7px; margin: 3px 0; line-height: 1.2; }
+    body.cockpit #cockpit #p-recom .table-wrap { min-height: 34px; }
+    body.cockpit #cockpit #p-part .form-grid { gap: 4px; }
+    body.cockpit #cockpit #p-part .btn { padding: 3px 7px; font-size: 0.68rem; }
+    body.cockpit #cockpit #p-recibos .btn { padding: 3px 7px; font-size: 0.68rem; }
+    body.cockpit #cockpit .kpi-val { font-size: 0.86rem; }
+  }
+  @media (max-height: 760px) {
+    body.cockpit #cockpit #p-part > .form-grid { display: none; }
+    body.cockpit #cockpit #p-part > .panel-head { margin-bottom: 3px; }
+    body.cockpit #cockpit #p-part .table-wrap { min-height: 0; }
+    body.cockpit #cockpit #p-mod > .form-grid,
+    body.cockpit #cockpit #p-rodas > .form-grid { gap: 4px; }
+  }
+
+  /* 7) botão ⤢ de expansão (tela cheia) e destaque de foco por aba */
+  .panel-expand {
+    margin-left: auto;
+    background: var(--surface3); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 6px; padding: 0 7px; font-size: 0.8rem; font-weight: 800;
+    line-height: 1.4; cursor: pointer; flex: 0 0 auto;
+  }
+  .panel-expand:hover { color: var(--emerald); border-color: var(--emerald); }
+  body.cockpit #cockpit > .panel.focus-sec { outline: 2px solid var(--emerald); outline-offset: -2px; }
+  body.cockpit.focus-mode #cockpit > .panel:not(.focus-sec) { opacity: 0.42; }
+
+  /* 8) linhas ocultas por autoFit e contador da carteira */
+  tr.fit-more td.fit-more-cell {
+    text-align: center; color: var(--muted); font-weight: 700;
+    font-size: 0.64rem; line-height: 1.1; padding: 2px 6px;
+    background: var(--surface2); border-top: 1px dashed var(--border);
+  }
+  .fit-note { font-size: 0.7rem; color: var(--muted); margin: 3px 0; }
+  .fit-note strong { color: var(--text); }
+
+  /* 9) overlay em tela cheia */
+  .modal-full {
+    width: 96vw; max-width: 96vw; height: 92vh; max-height: 92vh;
+    padding: 12px 14px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .modal-full-body {
+    flex: 1 1 auto; min-height: 0; overflow: auto;
+    display: grid; gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+    align-content: start; padding: 2px 6px 2px 2px;
+  }
+  .modal-full-body > .panel { margin: 0; }
 </style>
 </head>
 <body>
@@ -417,10 +627,16 @@
     <button class="nav-btn" data-tab="modalidades" onclick="switchTab('modalidades')">📐 Modalidades (6–20)</button>
     <button class="nav-btn" data-tab="rateio" onclick="switchTab('rateio')">🧠 Rateio &amp; Valor Esperado</button>
     <button class="nav-btn" data-tab="rodas" onclick="switchTab('rodas')">🛞 Rodas com Garantia</button>
+    <button class="nav-btn nav-tudo" id="navVerTudo" onclick="openFocusOverlay()" title="Abrir a seção em foco em tela cheia">⤢ Tela cheia</button>
   </div>
 </nav>
 
 <main>
+
+<!-- ========================================================================= -->
+<!-- COCKPIT: TODOS OS PAINÉIS NA MESMA TELA (12 col x 6 lin)                   -->
+<!-- ========================================================================= -->
+<div id="cockpit"></div>
 
 <!-- ========================================================================= -->
 <!-- ABA 1: SIMULAR, GERAR, EDITAR E EXPORTAR                                  -->
@@ -428,7 +644,7 @@
 <section id="tab-simular" class="tab active">
 
   <!-- Configuração Compacta -->
-  <div class="panel">
+  <div class="panel" id="p-sim-cfg">
     <div class="presets">
       <span>Atalhos:</span>
       <button class="chip" onclick="applyPreset(60, 1, this)">R$ 60 · Individual</button>
@@ -512,7 +728,7 @@
   <div class="kpi-strip" id="kpiStrip"></div>
 
   <!-- Carteira de Jogos Gerados -->
-  <div class="panel">
+  <div class="panel" id="p-carteira">
     <div class="panel-head">
       <div class="panel-title">
         🎯 Sua Carteira de Apostas
@@ -526,6 +742,7 @@
       </div>
     </div>
     <div id="carteiraAlert"></div>
+    <div id="betsFitNote" class="fit-note"></div>
     <div class="bets-grid" id="betsGrid"></div>
     <div class="small" style="margin-top:8px;">
       Dica: clique em <strong>🔒</strong> para travar um jogo favorito ao sortear novos números, ou em <strong>✏️</strong> para ajustar dezenas manualmente no volante 01–60.
@@ -533,7 +750,7 @@
   </div>
 
   <!-- Comparador "Qual a melhor composição?" -->
-  <div class="panel">
+  <div class="panel" id="p-recom">
     <div class="panel-head">
       <div class="panel-title">🧭 Qual a melhor composição para este orçamento? <span class="tag">Clique em "Aplicar" para testar</span></div>
     </div>
@@ -565,7 +782,7 @@
 <section id="tab-bolao" class="tab">
 
   <!-- Recibos Oficiais CAIXA -->
-  <div class="panel">
+  <div class="panel" id="p-recibos">
     <div class="panel-head">
       <div class="panel-title">🧾 Plano de Recibos Oficiais — Bolão CAIXA <span class="tag ok" id="caixaStatusTag">Compatível</span></div>
       <div class="btn-row" style="margin:0;">
@@ -599,7 +816,7 @@
   </div>
 
   <!-- Gestão de Participantes e Rateio -->
-  <div class="panel">
+  <div class="panel" id="p-part">
     <div class="panel-head">
       <div class="panel-title">👥 Divisão entre Participantes &amp; Simulador de Prêmio</div>
       <div class="btn-row" style="margin:0;">
@@ -637,7 +854,7 @@
 
   <!-- Comparação de Formas de Organização + CPF -->
   <div class="grid2">
-    <div class="panel">
+    <div class="panel" id="p-formato">
       <div class="panel-title" style="margin-bottom:8px;">🏛️ Bolão Oficial vs. Grupo Informal vs. Individual</div>
       <div class="table-wrap">
         <table>
@@ -663,7 +880,7 @@
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="p-cpf">
       <div class="panel-title" style="margin-bottom:8px;">🪪 Regra do CPF no Bolão (Presencial vs. Online)</div>
       <ul class="steps">
         <li><strong>Na Lotérica (Bolão Presencial):</strong> não é obrigatório cadastrar o CPF de cada amigo no caixa. O atendente emite <strong>1 recibo oficial por cota</strong>. Cada participante guarda o seu recibo e <strong>escreve Nome Completo + CPF no verso</strong> imediatamente.</li>
@@ -678,7 +895,7 @@
 <!-- ABA 3: COMO APOSTAR (PASSO A PASSO COMPLETO)                              -->
 <!-- ========================================================================= -->
 <section id="tab-guia" class="tab">
-  <div class="panel">
+  <div class="panel" id="p-guia">
     <div class="panel-head">
       <div class="panel-title">📝 Guia Prático: Como Fazer e Registrar Suas Apostas</div>
       <span class="tag warn">Mega da Virada 3100: Individual até 31/12 22h · Cotas digitais até 01/01 9h · Sorteio 01/01 11h</span>
@@ -748,7 +965,7 @@
 <section id="tab-estatistica" class="tab">
 
   <!-- Simulador Monte Carlo Real da Carteira Atual -->
-  <div class="panel">
+  <div class="panel" id="p-mc">
     <div class="panel-head">
       <div class="panel-title">🎲 Simulador Monte Carlo da SUA Carteira Atual <span class="tag ok" id="mcCarteiraInfo">33 jogos</span></div>
     </div>
@@ -777,7 +994,7 @@
 
   <!-- Testes Globais & Heatmap -->
   <div class="grid2">
-    <div class="panel">
+    <div class="panel" id="p-heat">
       <div class="panel-title" style="margin-bottom:8px;">🔥 Mapa de Calor do Volante (3.099 Concursos)</div>
       <div class="heatmap" id="volanteHeatmap"></div>
       <div class="small" style="margin-top:8px;">
@@ -785,7 +1002,7 @@
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="p-testes">
       <div class="panel-title" style="margin-bottom:8px;">🧪 Testes Formais (Sem Reposição) &amp; Janelas</div>
       <div class="table-wrap">
         <table>
@@ -808,7 +1025,7 @@
   </div>
 
   <!-- Gráfico + Tabela Completa das 60 Dezenas -->
-  <div class="panel">
+  <div class="panel" id="p-freq">
     <div class="panel-head">
       <div class="panel-title">📈 Frequência das 60 Dezenas &amp; Atrasos (Concurso 3099)</div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -846,7 +1063,7 @@
 <!-- ABA 5: COMPARADOR DE MODALIDADES (6 A 20 DEZENAS)                         -->
 <!-- ========================================================================= -->
 <section id="tab-modalidades" class="tab">
-  <div class="panel">
+  <div class="panel" id="p-mod">
     <div class="panel-head">
       <div class="panel-title">📐 Tabela Oficial de Modalidades (6 a 20 Dezenas) <span class="tag" id="modOrcTag">Orçamento: R$ 200,00</span></div>
       <button class="btn btn-sec btn-sm" onclick="exportTableCSV('modTable','modalidades_6_a_20.csv')">📥 Exportar CSV</button>
@@ -867,7 +1084,7 @@
   </div>
 
   <!-- Comparador Lado a Lado A vs B -->
-  <div class="panel">
+  <div class="panel" id="p-ab">
     <div class="panel-title" style="margin-bottom:8px;">⚖️ Comparador Lado a Lado: Jogos Simples vs. Aposta Múltipla</div>
     <div class="grid2">
       <div style="background:var(--surface2); border:1px solid var(--border); border-radius:9px; padding:10px;">
@@ -900,7 +1117,7 @@
 <!-- ========================================================================= -->
 <section id="tab-rateio" class="tab">
 
-  <div class="panel">
+  <div class="panel" id="p-rateio-intro">
     <div class="panel-head">
       <div class="panel-title">🧠 Rateio &amp; Valor Esperado — a probabilidade é igual, o prêmio não</div>
     </div>
@@ -913,7 +1130,7 @@
   </div>
 
   <!-- Calculadora de índice de popularidade -->
-  <div class="panel">
+  <div class="panel" id="p-pop">
     <div class="panel-head">
       <div class="panel-title">📈 Índice de popularidade do seu jogo</div>
       <span class="tag" id="popTag">modelo empírico</span>
@@ -937,7 +1154,7 @@
   </div>
 
   <!-- Evidência observada nos dados oficiais -->
-  <div class="panel">
+  <div class="panel" id="p-evid">
     <div class="panel-head">
       <div class="panel-title">📊 Evidência nos dados oficiais — taxa de rateio da quadra vs. dezenas ≤ 31</div>
     </div>
@@ -963,7 +1180,7 @@
   </div>
 
   <!-- Calculadora de valor esperado -->
-  <div class="panel">
+  <div class="panel" id="p-ev">
     <div class="panel-head">
       <div class="panel-title">💸 Valor esperado (EV) da aposta simples de 6 dezenas</div>
     </div>
@@ -1004,7 +1221,7 @@
 <!-- ========================================================================= -->
 <section id="tab-rodas" class="tab">
 
-  <div class="panel">
+  <div class="panel" id="p-rodas">
     <div class="panel-head">
       <div class="panel-title">🛞 Rodas com Garantia (covering / lotto design)</div>
     </div>
@@ -1052,6 +1269,17 @@
 <footer>
   Ferramenta independente de análise estatística e organização de bolões (não afiliada à CAIXA). Dados históricos auditados até o concurso 3099 (15/12/2026) · Aposta simples vigente: R$ 6,00 · Confira sempre valores e prazos oficiais em loterias.caixa.gov.br antes de registrar.
 </footer>
+
+<!-- ==================== MODAL TELA CHEIA (⤢ PAINÉIS DA SEÇÃO) ==================== -->
+<div class="modal-bg" id="modalFull">
+  <div class="modal modal-full">
+    <div class="panel-head">
+      <div class="panel-title" id="modalFullTitle">⤢ Visão completa</div>
+      <button class="btn btn-sec btn-sm" onclick="closeFullModal()">✕ Fechar</button>
+    </div>
+    <div class="modal-full-body" id="modalFullBody"></div>
+  </div>
+</div>
 
 <!-- ==================== MODAL VOLANTE MANUAL (01-60) ==================== -->
 <div class="modal-bg" id="pickerModal">
@@ -2674,6 +2902,265 @@ function exportRodaCSV() {
 }
 
 /* ============================================================================
+ * COCKPIT FULL-BLEED — TUDO NA MESMA TELA, ZERO ROLAGEM NA PÁGINA
+ * ============================================================================ */
+/* 1) Mapa de células: id do painel -> área do grid (linha-início / col-início /
+      linha-fim / col-fim) numa grade de 12 colunas x 6 linhas. */
+const COCKPIT_MAP = [
+  { id: "p-sim-cfg",  sec: "simular",     area: "1 / 1 / 4 / 5",   titulo: "🎲 Simular &amp; Gerar Carteira" },
+  { id: "p-carteira", sec: "simular",     area: "1 / 5 / 4 / 9",   titulo: "🎯 Sua Carteira de Apostas" },
+  { id: "p-recom",    sec: "simular",     area: "1 / 9 / 3 / 13",  titulo: "🧭 Melhor composição" },
+  { id: "kpiStrip",   sec: "simular",     area: "3 / 9 / 4 / 13",  titulo: "📌 Resumo do orçamento" },
+  { id: "p-part",     sec: "bolao",       area: "4 / 1 / 6 / 5",   titulo: "👥 Divisão entre Participantes" },
+  { id: "p-recibos",  sec: "bolao",       area: "4 / 5 / 6 / 9",   titulo: "🧾 Plano de Recibos CAIXA" },
+  { id: "p-ev",       sec: "rateio",      area: "4 / 9 / 6 / 13",  titulo: "💸 Valor esperado (EV)" },
+  { id: "p-rodas",    sec: "rodas",       area: "6 / 1 / 8 / 5",   titulo: "🛞 Rodas com Garantia" },
+  { id: "p-mod",      sec: "modalidades", area: "6 / 5 / 8 / 9",   titulo: "📐 Tabela de Modalidades" },
+  { id: "p-heat",     sec: "estatistica", area: "6 / 9 / 8 / 13",  titulo: "🔥 Mapa de Calor do Volante" }
+];
+
+const SEC_TITULOS = {
+  simular: "🎲 Simular & Gerar",
+  bolao: "👥 Bolão & Divisão",
+  guia: "📝 Como Apostar",
+  estatistica: "📊 Estatística & Monte Carlo",
+  modalidades: "📐 Modalidades (6–20)",
+  rateio: "🧠 Rateio & Valor Esperado",
+  rodas: "🛞 Rodas com Garantia"
+};
+
+const ALL_PANELS = [];              // todos os .panel do main
+const ORIG_POS = new Map();         // painel -> { parent, next } (layout original)
+let OVERLAY_PANELS = [];            // painéis movidos para o overlay ⤢
+let NAV_INTERATIVO = false;         // só destaca foco após interação do usuário
+let FIT_BUSY = false, FIT_PENDING = false;
+
+function cockpitLigado() {
+  return window.innerWidth >= 760 && window.innerHeight >= 560;
+}
+
+/* 2) Botão ⤢ no cabeçalho de cada painel */
+function addExpandButton(p) {
+  if (p.querySelector(":scope > .panel-head .panel-expand")) return;
+  let head = p.querySelector(":scope > .panel-head");
+  if (!head) {
+    head = document.createElement("div");
+    head.className = "panel-head";
+    const t = p.querySelector(":scope > .panel-title");
+    if (t) { t.style.marginBottom = "0"; head.appendChild(t); }
+    else {
+      const cfg = COCKPIT_MAP.find(m => m.id === p.id);
+      const tt = document.createElement("div");
+      tt.className = "panel-title";
+      tt.innerHTML = cfg ? cfg.titulo : "Painel";
+      head.appendChild(tt);
+    }
+    p.insertBefore(head, p.firstChild);
+  }
+  const b = document.createElement("button");
+  b.className = "panel-expand";
+  b.type = "button";
+  b.title = "Abrir este painel (e os demais da seção) em tela cheia";
+  b.textContent = "⤢";
+  b.onclick = ev => { ev.stopPropagation(); openSectionOverlay(p.dataset.sec, p.id); };
+  head.appendChild(b);
+}
+
+/* 3) Monta/desmonta o cockpit conforme o tamanho da tela */
+function layoutForMode(force) {
+  const on = cockpitLigado();
+  if (!force && document.body.classList.contains("cockpit") === on) return;
+  document.body.classList.toggle("cockpit", on);
+  const cockpit = document.getElementById("cockpit");
+  const stash = document.getElementById("panelStash");
+  if (!cockpit || !stash) return;
+  if (on) {
+    const mapIds = new Set(COCKPIT_MAP.map(m => m.id));
+    COCKPIT_MAP.forEach(m => {
+      const el = document.getElementById(m.id);
+      if (!el) return;
+      el.style.gridArea = m.area;
+      cockpit.appendChild(el);
+    });
+    ALL_PANELS.forEach(p => {
+      if (mapIds.has(p.id)) return;
+      p.style.gridArea = "";
+      stash.appendChild(p);
+    });
+  } else {
+    document.body.classList.remove("focus-mode");
+    ALL_PANELS.forEach(p => {
+      p.style.gridArea = "";
+      p.classList.remove("focus-sec");
+      const o = ORIG_POS.get(p);
+      if (!o) return;
+      if (o.next && o.next.parentNode === o.parent) o.parent.insertBefore(p, o.next);
+      else o.parent.appendChild(p);
+    });
+  }
+  scheduleFit();
+}
+
+/* 4) Overlay em tela cheia com os painéis da seção */
+function openSectionOverlay(sec, focusId) {
+  const body = document.getElementById("modalFullBody");
+  if (!body) return;
+  restoreOverlayPanels();
+  const list = ALL_PANELS.filter(p => p.dataset.sec === sec);
+  list.forEach(p => {
+    OVERLAY_PANELS.push({ el: p, home: p.parentNode });
+    body.appendChild(p);
+  });
+  document.getElementById("modalFullTitle").textContent =
+    "⤢ " + (SEC_TITULOS[sec] || "Painel") + " — visão completa";
+  document.getElementById("modalFull").classList.add("open");
+  // restaura as linhas ocultas pelo autoFit e redesenha o canvas do gráfico
+  body.querySelectorAll("table").forEach(restoreTableRows);
+  if (body.querySelector("#freqCanvas")) setTimeout(drawFreqCanvas, 40);
+  if (body.querySelector("#volanteHeatmap")) renderHeatmap();
+  if (focusId) {
+    const f = document.getElementById(focusId);
+    if (f && f.scrollIntoView) setTimeout(() => f.scrollIntoView({ block: "start" }), 30);
+  }
+  scheduleFit();
+}
+
+function restoreOverlayPanels() {
+  OVERLAY_PANELS.forEach(({ el, home }) => { if (home && el.parentNode !== home) home.appendChild(el); });
+  OVERLAY_PANELS = [];
+}
+
+function closeFullModal() {
+  restoreOverlayPanels();
+  const m = document.getElementById("modalFull");
+  if (m) m.classList.remove("open");
+  scheduleFit();
+}
+
+/* 5) autoFit: nenhuma tabela/cartão gera rolagem dentro do cockpit */
+function scheduleFit() {
+  if (FIT_PENDING) return;
+  FIT_PENDING = true;
+  requestAnimationFrame(() => { FIT_PENDING = false; autoFitAll(); });
+}
+
+function restoreTableRows(tbl) {
+  const tb = tbl.querySelector("tbody");
+  if (!tb) return;
+  tb.querySelectorAll("tr.fit-more").forEach(r => r.remove());
+  Array.from(tb.children).forEach(r => { r.style.display = ""; });
+}
+
+function autoFitAll() {
+  if (FIT_BUSY) return;
+  FIT_BUSY = true;
+  try {
+    document.querySelectorAll("table").forEach(restoreTableRows);
+    const cockpit = document.getElementById("cockpit");
+    if (cockpit && document.body.classList.contains("cockpit")) {
+      cockpit.querySelectorAll("table").forEach(fitTable);
+    }
+    fitBetsGrid();
+  } finally {
+    setTimeout(() => { FIT_BUSY = false; }, 45);
+  }
+}
+
+function fitTable(tbl) {
+  const wrap = tbl.closest(".table-wrap");
+  const tbody = tbl.querySelector("tbody");
+  if (!wrap || !tbody) return;
+  const rows = Array.from(tbody.children);
+  if (!rows.length) return;
+  const maxH = wrap.clientHeight;
+  if (maxH <= 0 || wrap.scrollHeight <= maxH + 1) return;
+  const thead = tbl.querySelector("thead tr");
+  const cols = (thead && thead.children.length) || 1;
+  const more = document.createElement("tr");
+  more.className = "fit-more";
+  more.innerHTML = `<td class="fit-more-cell" colspan="${cols}"></td>`;
+  const cell = more.firstElementChild;
+  let hidden = 0;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    rows[i].style.display = "none";
+    hidden++;
+    if (!more.parentNode) tbody.appendChild(more);
+    cell.textContent = `… +${hidden} linha(s) ocultas — abra ⤢ para ver tudo`;
+    if (wrap.scrollHeight <= maxH + 1) break;
+    if (i === 0) break;
+  }
+}
+
+function fitBetsGrid() {
+  const grid = document.getElementById("betsGrid");
+  const note = document.getElementById("betsFitNote");
+  if (!grid) return;
+  const cards = Array.from(grid.querySelectorAll(".bet-card"));
+  const total = cards.length;
+  cards.forEach(c => { c.style.display = ""; });
+  if (note) note.textContent = total ? total + " jogo(s) na carteira." : "";
+  if (!total) return;
+  if (!document.body.classList.contains("cockpit") || !grid.clientHeight) return;
+  if (grid.scrollHeight <= grid.clientHeight + 1) return;      // tudo cabe
+  // esconde de trás para frente até caber, sem nunca esconder todos
+  let visiveis = total;
+  for (let i = total - 1; i >= 1; i--) {
+    cards[i].style.display = "none";
+    visiveis--;
+    if (grid.scrollHeight <= grid.clientHeight + 1) break;
+  }
+  if (note) note.innerHTML = `<strong>${total} jogos</strong> · exibindo ${visiveis} · abra <strong>⤢</strong> para ver todos`;
+}
+
+/* 6) Observa re-renderizações (innerHTML) para refazer o autoFit */
+function initFitObserver() {
+  if (typeof MutationObserver === "undefined") return;
+  const obs = new MutationObserver(() => { if (!FIT_BUSY) scheduleFit(); });
+  ["cockpit", "panelStash", "modalFullBody"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) obs.observe(el, { childList: true, subtree: true });
+  });
+}
+
+/* 7) Prepara o terreno: registra pais/posição original, ids e botões ⤢ */
+function initCockpitLayout() {
+  const main = document.querySelector("main");
+  if (!main) return;
+  if (!document.getElementById("panelStash")) {
+    const stash = document.createElement("div");
+    stash.id = "panelStash";
+    stash.style.display = "none";
+    main.appendChild(stash);
+  }
+  const panels = Array.from(document.querySelectorAll("main .panel"));
+  panels.forEach(p => {
+    ORIG_POS.set(p, { parent: p.parentNode, next: p.nextSibling });
+    const sec = p.closest("section[id^='tab-']");
+    p.dataset.sec = sec ? sec.id.replace("tab-", "") : "";
+    if (!ALL_PANELS.includes(p)) ALL_PANELS.push(p);
+    addExpandButton(p);
+  });
+  layoutForMode(true);
+}
+
+/* 7b) botão da nav: abre em tela cheia a seção em foco */
+function openFocusOverlay() {
+  const b = document.querySelector(".nav-btn.active");
+  const sec = b && b.dataset.tab ? b.dataset.tab : "simular";
+  openSectionOverlay(sec, null);
+}
+
+/* 8) Abas = foco/destaque (nada é escondido) */
+function aplicarFocoSecao(id) {
+  const cockpit = document.getElementById("cockpit");
+  if (!cockpit || !document.body.classList.contains("cockpit")) return;
+  cockpit.querySelectorAll(":scope > .panel").forEach(p => {
+    p.classList.toggle("focus-sec", p.dataset.sec === id);
+  });
+  if (NAV_INTERATIVO) document.body.classList.add("focus-mode");
+}
+
+/* ============================================================================
  * EVENTOS DE NAVEGAÇÃO, TEMA, ATALHOS E COUNTDOWN
  * ============================================================================ */
 function switchTab(id) {
@@ -2685,6 +3172,7 @@ function switchTab(id) {
   document.querySelector(`.nav-btn[data-tab="${id}"]`).classList.add("active");
   if (id === "estatistica") setTimeout(drawFreqCanvas, 30);
   if (id === "rodas" && !RODA_ATUAL) gerarRoda();
+  try { aplicarFocoSecao(id); } catch (e) { /* cockpit ainda não montado */ }
   // link direto: #rateio, #rodas, #simular...
   try { history.replaceState(null, "", "#" + id); } catch (e) { /* file:// sem histórico */ }
 }
@@ -2744,6 +3232,9 @@ function tickCountdown() {
  * ============================================================================ */
 tickCountdown();
 setInterval(tickCountdown, 1000);
+// cockpit full-bleed: monta a grade, os botões ⤢ e o autoFit
+initCockpitLayout();
+initFitObserver();
 // suporte a link direto (#rateio, #rodas, #simular, ...)
 (function abrirAbaDoHash() {
   const h = (location.hash || "").replace("#", "").trim();
@@ -2759,8 +3250,13 @@ gerarCarteira(false);
 calcPopularidade();
 calcEV();
 atualizarProbRoda();
+drawFreqCanvas();
+if (!RODA_ATUAL) gerarRoda();
+setTimeout(autoFitAll, 60);
+NAV_INTERATIVO = true;
 window.addEventListener("resize", () => {
   if (document.getElementById("tab-estatistica").classList.contains("active")) drawFreqCanvas();
+  layoutForMode();
 });
 </script>
 </body>
