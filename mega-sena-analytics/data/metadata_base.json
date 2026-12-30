@@ -1,6 +1,6 @@
 {
   "modo_base": "completa_concurso_a_concurso",
-  "ultima_atualizacao": "2026-12-29T19:57:23",
+  "ultima_atualizacao": "2026-12-30T00:49:34",
   "pesquisa_previa_sha256": "83509c7803ed21f6b2eac1bc5f279564d0eda924b36694b9d979a31f6c39f17c",
   "historico_original_sha256": "4165e13f34ffa9cc6725ae6867000dcd0207da639814afd2eaa3897a7946dc94",
   "historico_tratado_sha256": "21db52d1fc21b5f80bf01c1a5cb6e725002493523c73e32c8ae4c96dd6969981",
@@ -68,7 +68,7 @@
     "avisos": [
       "Encontradas 8 divergências entre a base recalculada (1–3099) e a tabela secundária da pesquisa prévia."
     ],
-    "validado_em": "2026-12-29T19:57:23"
+    "validado_em": "2026-12-30T00:49:34"
   },
   "fontes": [
     "CAIXA — Loterias (https://loterias.caixa.gov.br/Paginas/mega-sena.aspx)",

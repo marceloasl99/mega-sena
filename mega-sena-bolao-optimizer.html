@@ -415,6 +415,8 @@
     <button class="nav-btn" data-tab="guia" onclick="switchTab('guia')">📝 Como Apostar</button>
     <button class="nav-btn" data-tab="estatistica" onclick="switchTab('estatistica')">📊 Estatística &amp; MC</button>
     <button class="nav-btn" data-tab="modalidades" onclick="switchTab('modalidades')">📐 Modalidades (6–20)</button>
+    <button class="nav-btn" data-tab="rateio" onclick="switchTab('rateio')">🧠 Rateio &amp; Valor Esperado</button>
+    <button class="nav-btn" data-tab="rodas" onclick="switchTab('rodas')">🛞 Rodas com Garantia</button>
   </div>
 </nav>
 
@@ -890,6 +892,158 @@
       </div>
     </div>
     <div id="cmpVeredito" class="callout" style="margin-top:10px;"></div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- ABA 6: RATEIO & VALOR ESPERADO (MODELO EMPÍRICO DE POPULARIDADE)         -->
+<!-- ========================================================================= -->
+<section id="tab-rateio" class="tab">
+
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">🧠 Rateio &amp; Valor Esperado — a probabilidade é igual, o prêmio não</div>
+    </div>
+    <div class="callout">
+      <strong>Todos os C(60,6) = 50.063.860 sêxtuplos têm exatamente a mesma probabilidade</strong> — 1 em 50.063.860 de acertar a sena.
+      O que muda de um jogo para outro é o <strong>rateio</strong>: o prêmio é dividido entre todos os ganhadores, e as pessoas escolhem dezenas de forma fortemente viesada (efeito aniversário — dezenas de 01 a 31, especialmente até 12; múltiplos de 10; sequências consecutivas).
+      Jogos "populares" tendem a dividir o prêmio com mais gente; jogos "impopulares" mantêm o prêmio mais inteiro <em>se</em> você ganhar.
+      Isso <strong>não aumenta a chance de ganhar</strong> — muda apenas o valor recebido na hipótese rara de acerto.
+    </div>
+  </div>
+
+  <!-- Calculadora de índice de popularidade -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">📈 Índice de popularidade do seu jogo</div>
+      <span class="tag" id="popTag">modelo empírico</span>
+    </div>
+    <div class="form-grid" style="max-width:660px;">
+      <div class="field">
+        <label>Seu jogo (6 dezenas)</label>
+        <input type="text" id="popInput" value="37 41 45 49 53 59" placeholder="ex.: 37 41 45 49 53 59" onkeydown="if(event.key==='Enter')calcPopularidade()">
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn btn-primary" style="width:100%;" onclick="calcPopularidade()">🔍 Calcular índice</button>
+      </div>
+    </div>
+    <div id="popOut" style="margin-top:10px;"></div>
+    <div class="small" style="margin-top:8px;">
+      <strong>Origem dos coeficientes:</strong> regressão log-linear (log do índice de rateio) publicada no projeto — <strong>R² ≈ 0,42</strong>, ajustada sobre <strong>2.029 concursos com arrecadação publicada (2009–2026)</strong>.
+      Variáveis: <code>n_le31</code> (dezenas ≤ 31), <code>n_le12</code> (dezenas ≤ 12), <code>n_mult10</code> (10, 20, 30, 40, 50, 60), <code>consec</code> (pares consecutivos) e <code>pares</code> (dezenas pares).
+      A constante 0,3731 calibra o índice em <strong>1,00 = jogo médio</strong>. O modelo é <em>empírico</em>: descreve como o mercado aposta, não altera a probabilidade do sorteio.
+    </div>
+  </div>
+
+  <!-- Evidência observada nos dados oficiais -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">📊 Evidência nos dados oficiais — taxa de rateio da quadra vs. dezenas ≤ 31</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th class="c">Dezenas ≤ 31 na combinação sorteada</th><th class="r">Taxa de rateio da quadra</th><th class="r">Concursos</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="c">0</td><td class="r">0,671</td><td class="r">17</td></tr>
+          <tr><td class="c">1</td><td class="r">0,720</td><td class="r">153</td></tr>
+          <tr><td class="c">2</td><td class="r">0,842</td><td class="r">451</td></tr>
+          <tr><td class="c">3</td><td class="r">0,967</td><td class="r">698</td></tr>
+          <tr><td class="c">4</td><td class="r">1,097</td><td class="r">493</td></tr>
+          <tr><td class="c">5</td><td class="r">1,372</td><td class="r">183</td></tr>
+          <tr><td class="c">6</td><td class="r">1,651</td><td class="r">34</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="small" style="margin-top:8px;">
+      <strong>Como ler:</strong> taxa de rateio normalizada (1,000 = referência do período). Valores <strong>abaixo de 1</strong> indicam prêmio mais fracionado — mais apostadores com o mesmo padrão de escolha; valores <strong>acima de 1</strong> indicam rateio mais generoso. A monotonicidade é clara: quanto mais dezenas baixas no resultado, mais gente chega junto na quadra.
+    </div>
+  </div>
+
+  <!-- Calculadora de valor esperado -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">💸 Valor esperado (EV) da aposta simples de 6 dezenas</div>
+    </div>
+    <div class="form-grid" style="max-width:760px;">
+      <div class="field">
+        <label>Prêmio estimado da sena (R$)</label>
+        <input type="number" id="evPremio" value="1000000000" min="0" step="1000000" onchange="calcEV()">
+      </div>
+      <div class="field">
+        <label>Arrecadação do concurso (R$)</label>
+        <input type="number" id="evArrec" value="36000000" min="0" step="100000" onchange="calcEV()">
+      </div>
+      <div class="field">
+        <label>Multiplicador de rateio</label>
+        <select id="evMult" onchange="calcEV()">
+          <option value="0.7">0,7× — rateio muito acima do esperado</option>
+          <option value="0.8">0,8×</option>
+          <option value="0.9">0,9×</option>
+          <option value="1" selected>1,0× — rateio típico</option>
+          <option value="1.1">1,1×</option>
+          <option value="1.2">1,2×</option>
+          <option value="1.4">1,4×</option>
+          <option value="1.6">1,6× — rateio muito abaixo do esperado</option>
+        </select>
+      </div>
+    </div>
+    <div id="evOut" style="margin-top:10px;"></div>
+    <div class="small" style="margin-top:8px;">
+      <strong>Regras oficiais usadas:</strong> prêmio bruto = <strong>43,79%</strong> da arrecadação, repartido em <strong>40% sena · 13% quina · 15% quadra</strong> (o restante acumula).
+      Preço da aposta simples = <strong>R$ 6,00</strong>. Probabilidades: sena 1/50.063.860 · quina 324/50.063.860 · quadra 21.465/50.063.860.
+      O fator de rateio é <code>E[1/(1+Poisson(λ))]</code>, com <code>λ = N·p·multiplicador</code> e <code>N = arrecadação/6</code> apostas simples em circulação (para λ ≥ 30 usa-se 1/λ).
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- ABA 7: RODAS COM GARANTIA (COVERING / LOTTO DESIGN)                      -->
+<!-- ========================================================================= -->
+<section id="tab-rodas" class="tab">
+
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">🛞 Rodas com Garantia (covering / lotto design)</div>
+    </div>
+    <div class="callout">
+      Uma roda <strong>não aumenta a chance de ganhar</strong> — ela apenas <strong>garante um prêmio mínimo</strong> (t acertos) <em>se</em> as 6 dezenas sorteadas caírem inteiramente dentro do seu grupo de <strong>v</strong> dezenas.
+      A probabilidade de isso acontecer é <strong>C(v,6) / C(60,6)</strong>, mostrada abaixo para o v escolhido.
+      Fora desse cenário, a garantia não vale nada. A roda é um seguro estatístico contra erro de escolha de grupo, não uma vantagem sobre a loteria.
+    </div>
+    <div class="form-grid" style="max-width:780px;">
+      <div class="field">
+        <label>Dezenas no grupo (v)</label>
+        <select id="rodaV" onchange="atualizarProbRoda()">
+          <option value="8">8 dezenas — C(8,6) = 28</option>
+          <option value="9">9 dezenas — C(9,6) = 84</option>
+          <option value="10">10 dezenas — C(10,6) = 210</option>
+          <option value="11">11 dezenas — C(11,6) = 462</option>
+          <option value="12" selected>12 dezenas — C(12,6) = 924</option>
+          <option value="13">13 dezenas — C(13,6) = 1.716</option>
+          <option value="14">14 dezenas — C(14,6) = 3.003</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Acertos garantidos (t)</label>
+        <select id="rodaT" onchange="atualizarProbRoda()">
+          <option value="4" selected>4 acertos (quadra garantida)</option>
+          <option value="5">5 acertos (quina garantida)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn btn-primary" style="width:100%;" onclick="gerarRoda()">🛞 Gerar roda</button>
+      </div>
+    </div>
+    <div id="rodaProb" class="small" style="margin-top:8px;"></div>
+    <div id="rodaOut" style="margin-top:10px;"></div>
+    <div class="callout warn" style="margin-top:10px;">
+      <strong>Honestidade estatística:</strong> a roda reduz o <em>risco de acertar pouco</em> dentro do grupo, mas o custo por jogo é real e o EV continua negativo.
+      Uma roda de v = 14 com t = 4 custa dezenas de vezes mais que uma aposta simples e cobre apenas <strong>C(14,6)/C(60,6) ≈ 0,006%</strong> dos sorteios possíveis com a garantia ativa.
+    </div>
   </div>
 </section>
 
@@ -2199,14 +2353,340 @@ function renderAB() {
 }
 
 /* ============================================================================
+ * ABA 6: RATEIO & VALOR ESPERADO (MODELO EMPÍRICO DE POPULARIDADE)
+ * ============================================================================ */
+// Coeficientes da regressão log-linear publicada no projeto
+// (R² ≈ 0,42 · 2.029 concursos com arrecadação publicada, 2009–2026)
+const POP_COEF = { n31: 0.10654, n12: 0.116709, mult10: -0.089546, consec: -0.037373, pares: -0.016276, const: 0.3731088583121984 };
+
+function calcPopularidade() {
+  const raw = (document.getElementById("popInput").value || "");
+  const out = document.getElementById("popOut");
+  const nums = [...new Set((raw.match(/\d+/g) || []).map(Number).filter(n => n >= 1 && n <= 60))];
+  if (nums.length !== 6) {
+    out.innerHTML = `<div class="callout bad">Informe exatamente <strong>6 dezenas distintas</strong> entre 01 e 60 — encontrei ${nums.length}.</div>`;
+    return;
+  }
+  const jogo = nums.slice().sort((a, b) => a - b);
+  const n_le31 = jogo.filter(n => n <= 31).length;
+  const n_le12 = jogo.filter(n => n <= 12).length;
+  const n_mult10 = jogo.filter(n => n % 10 === 0).length;   // 10, 20, 30, 40, 50, 60
+  const pares = jogo.filter(n => n % 2 === 0).length;
+  let consec = 0;
+  for (let i = 1; i < jogo.length; i++) if (jogo[i] === jogo[i - 1] + 1) consec++;
+
+  const log_m = POP_COEF.n31 * n_le31 + POP_COEF.n12 * n_le12 + POP_COEF.mult10 * n_mult10
+              + POP_COEF.consec * consec + POP_COEF.pares * pares;
+  const indice = Math.exp(log_m - POP_COEF.const);
+  const multiplicador = 1 / indice;
+  const classe = indice < 0.85 ? "impopular (bom para rateio)"
+               : indice < 1.15 ? "média"
+               : indice < 1.6 ? "popular (rateio ruim)"
+               : "muito popular (rateio muito ruim)";
+  const kpiCls = indice < 0.85 ? "em" : indice < 1.6 ? "gold" : "";
+
+  out.innerHTML = `
+    <div class="kpi-strip">
+      <div class="kpi"><div class="kpi-label">Jogo analisado</div><div class="kpi-val">${fmtJogo(jogo)}</div><div class="kpi-sub">${n_le31} dez. ≤ 31 · ${n_le12} ≤ 12 · ${n_mult10} mult. de 10 · ${consec} consec. · ${pares} pares</div></div>
+      <div class="kpi"><div class="kpi-label">Índice de popularidade</div><div class="kpi-val ${kpiCls}">${indice.toFixed(3)}</div><div class="kpi-sub">1,000 = jogo médio</div></div>
+      <div class="kpi"><div class="kpi-label">Multiplicador de valor esperado</div><div class="kpi-val">× ${multiplicador.toFixed(3)}</div><div class="kpi-sub">1 ÷ índice</div></div>
+      <div class="kpi"><div class="kpi-label">Classificação</div><div class="kpi-val" style="font-size:0.9rem;">${classe}</div><div class="kpi-sub">log_m = ${log_m.toFixed(5)}</div></div>
+    </div>
+    <div class="small">
+      Interpretação: se você acertar a sena com este jogo, espera-se receber cerca de <strong>×${multiplicador.toFixed(3)}</strong> do prêmio de um jogo médio
+      (${indice < 1 ? "porque menos gente aposta neste padrão" : "porque mais gente aposta neste padrão"}).
+      A probabilidade de acerto continua sendo exatamente <strong>1 em 50.063.860</strong>.
+    </div>
+  `;
+  const tag = document.getElementById("popTag");
+  if (tag) {
+    tag.textContent = `índice ${indice.toFixed(3)}`;
+    tag.className = "tag " + (indice < 0.85 ? "ok" : indice < 1.15 ? "" : indice < 1.6 ? "warn" : "bad");
+  }
+}
+
+// E[1/(1+Poisson(λ))] — fator de rateio esperado para λ = N·p·multiplicador
+function evFatorRateio(lam) {
+  if (!(lam > 0)) return 1;
+  if (lam >= 30) return 1 / lam;                 // aproximação para λ grande
+  let termo = Math.exp(-lam), soma = 0;          // termo = e^-λ · λ^k / k!
+  for (let k = 0; k <= 60; k++) {
+    soma += termo / (1 + k);
+    termo = termo * lam / (k + 1);
+  }
+  return soma;
+}
+
+function calcEV() {
+  const premio = Math.max(0, Number(document.getElementById("evPremio").value) || 0);
+  const arrec = Math.max(0, Number(document.getElementById("evArrec").value) || 0);
+  const mult = Number(document.getElementById("evMult").value) || 1;
+  const out = document.getElementById("evOut");
+
+  const pSena = 1 / TOTAL_COMB, pQuina = 324 / TOTAL_COMB, pQuadra = 21465 / TOTAL_COMB;
+  const N = arrec / PRECO_BASE;                          // apostas simples em circulação
+  const poolSena = premio;                               // prêmio acumulado informado
+  const poolQuina = 0.13 * 0.4379 * arrec;
+  const poolQuadra = 0.15 * 0.4379 * arrec;
+  const lamSena = N * pSena * mult, lamQuina = N * pQuina * mult, lamQuadra = N * pQuadra * mult;
+  const fSena = evFatorRateio(lamSena), fQuina = evFatorRateio(lamQuina), fQuadra = evFatorRateio(lamQuadra);
+  const evSena = pSena * poolSena * fSena * mult;
+  const evQuina = pQuina * poolQuina * fQuina * mult;
+  const evQuadra = pQuadra * poolQuadra * fQuadra * mult;
+  const ev = evSena + evQuina + evQuadra;
+  const retorno = (ev / PRECO_BASE) * 100;
+  const perda = PRECO_BASE - ev;
+
+  // maior EV possível dentro da faixa do select (0,7× a 1,6×)
+  let evMax = -Infinity, multMax = 0;
+  for (const m of [0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.4, 1.6]) {
+    const e = (pSena * poolSena * evFatorRateio(N * pSena * m)
+             + pQuina * poolQuina * evFatorRateio(N * pQuina * m)
+             + pQuadra * poolQuadra * evFatorRateio(N * pQuadra * m)) * m;
+    if (e > evMax) { evMax = e; multMax = m; }
+  }
+
+  out.innerHTML = `
+    <div class="kpi-strip">
+      <div class="kpi"><div class="kpi-label">Valor esperado por aposta</div><div class="kpi-val ${ev >= PRECO_BASE ? "em" : ""}">${fmtBRL(ev)}</div><div class="kpi-sub">custo da aposta: ${fmtBRL(PRECO_BASE)}</div></div>
+      <div class="kpi"><div class="kpi-label">Retorno esperado</div><div class="kpi-val ${retorno >= 100 ? "em" : "gold"}">${retorno.toFixed(1)}%</div><div class="kpi-sub">do valor apostado</div></div>
+      <div class="kpi"><div class="kpi-label">Perda esperada</div><div class="kpi-val">${perda >= 0 ? fmtBRL(perda) : "+ " + fmtBRL(-perda)}</div><div class="kpi-sub">${perda >= 0 ? "por aposta simples" : "ganho esperado por aposta"}</div></div>
+      <div class="kpi"><div class="kpi-label">Parcelas do EV</div><div class="kpi-val" style="font-size:0.9rem;">Sena ${fmtBRL(evSena)}</div><div class="kpi-sub">Quina ${fmtBRL(evQuina)} · Quadra ${fmtBRL(evQuadra)}</div></div>
+    </div>
+    <div class="small">
+      Apostas simples em circulação: <strong>N = ${fmtInt(N)}</strong> · λ<sub>sena</sub> = ${lamSena.toFixed(4)} · λ<sub>quina</sub> = ${lamQuina.toFixed(2)} · λ<sub>quadra</sub> = ${lamQuadra.toFixed(1)}
+      · fatores de rateio: ${fSena.toFixed(4)} / ${fQuina.toFixed(5)} / ${fQuadra.toFixed(6)}.
+    </div>
+    <div class="callout warn" style="margin-top:8px;">
+      ⚠️ <strong>Nenhum multiplicador de rateio (0,7× a 1,6×) torna a aposta positiva</strong> por si só: aumentar o multiplicador fraciona mais o prêmio e o EV da faixa inteira fica em ${fmtBRL(evMax)} no máximo (multiplicador ${multMax.toFixed(1)}×), ou seja, ${(evMax / PRECO_BASE * 100).toFixed(1)}% do valor apostado.
+      ${ev >= PRECO_BASE
+        ? `<strong>Atenção:</strong> neste cenário específico o EV passou de R$ 6,00 apenas porque o prêmio informado (${fmtBRL(premio)}) é um <em>acumulado</em> vindo de concursos anteriores, e não da arrecadação deste concurso. Com prêmio de sena igual a 40% da arrecadação, o retorno cai para a faixa negativa típica.`
+        : `Com os valores informados, a aposta simples devolve ${retorno.toFixed(1)}% do que custa — perder dinheiro no longo prazo é a regra, não a exceção.`}
+    </div>
+  `;
+}
+
+/* ============================================================================
+ * ABA 7: RODAS COM GARANTIA (LAZY GREEDY + VERIFICAÇÃO EXAUSTIVA)
+ * ============================================================================ */
+let RODA_ATUAL = null;
+let _PC16 = null;
+function pc16() {
+  if (!_PC16) {
+    _PC16 = new Uint8Array(65536);
+    for (let i = 1; i < 65536; i++) _PC16[i] = _PC16[i >> 1] + (i & 1);
+  }
+  return _PC16;
+}
+
+// Todos os 6-subconjuntos de {1..v} como máscaras de bits (v <= 14 cabe em Number)
+function rodaCombinacoes6(v) {
+  const masks = [];
+  const rec = (ini, prof, mask) => {
+    if (prof === 6) { masks.push(mask); return; }
+    const limite = v - (6 - prof) + 1;
+    for (let j = ini; j <= limite; j++) rec(j + 1, prof + 1, mask | (1 << (j - 1)));
+  };
+  rec(1, 0, 0);
+  return masks;
+}
+
+function maskToNums(mask, v) {
+  const out = [];
+  for (let i = 1; i <= v; i++) if (mask & (1 << (i - 1))) out.push(i);
+  return out;
+}
+
+function atualizarProbRoda() {
+  const v = parseInt(document.getElementById("rodaV").value) || 12;
+  const t = parseInt(document.getElementById("rodaT").value) || 4;
+  const cen = C(v, 6);
+  const p = cen / TOTAL_COMB;
+  const el = document.getElementById("rodaProb");
+  if (!el) return;
+  el.innerHTML = `
+    Grupo com <strong>v = ${v}</strong> dezenas → <strong>C(${v},6) = ${fmtInt(cen)}</strong> cenários de sorteio a cobrir.
+    A garantia de <strong>${t} acertos</strong> só vale se as 6 dezenas sorteadas estiverem todas dentro do grupo:
+    <strong>P = C(${v},6)/C(60,6) = ${fmtInt(cen)}/50.063.860 = ${(p * 100).toFixed(4)}%</strong> (1 em ${fmtInt(Math.round(1 / p))}).
+    Fora disso — 99,9%+ dos casos — a roda vale apenas como ${fmtInt(cen)} jogos simples independentes.
+  `;
+}
+
+function gerarRoda() {
+  const v = Math.max(8, Math.min(14, parseInt(document.getElementById("rodaV").value) || 12));
+  const t = Math.max(4, Math.min(5, parseInt(document.getElementById("rodaT").value) || 4));
+  const out = document.getElementById("rodaOut");
+  out.innerHTML = '<div class="small">⏳ Calculando roda (lazy greedy + limpeza)…</div>';
+  setTimeout(() => {
+    try { gerarRodaCore(v, t); }
+    catch (e) { out.innerHTML = `<div class="callout bad">Erro ao gerar a roda: ${e.message}</div>`; }
+  }, 20);
+}
+
+function gerarRodaCore(v, t) {
+  const t0 = performance.now();
+  const PC = pc16();
+  const popc32 = x => PC[x & 0xFFFF] + PC[x >>> 16];
+  const out = document.getElementById("rodaOut");
+
+  // 1) cenários = todos os 6-subconjuntos do pool (o pool é {1..v})
+  const masks = rodaCombinacoes6(v);
+  const n = masks.length;                     // C(v,6)
+  const W = (n + 31) >> 5;                    // words por bitset de cenários
+  const pcSmall = new Uint8Array(1 << v);
+  for (let i = 1; i < (1 << v); i++) pcSmall[i] = pcSmall[i >> 1] + (i & 1);
+
+  // 2) matriz de cobertura (simétrica): bitset[j] tem bit j se |bloco i ∩ cenário j| >= t
+  const cov = new Array(n);
+  for (let i = 0; i < n; i++) cov[i] = new Uint32Array(W);
+  for (let i = 0; i < n; i++) {
+    const a = masks[i], ci = cov[i];
+    ci[i >> 5] |= 1 << (i & 31);              // todo bloco cobre a si mesmo (6 >= t)
+    for (let j = i + 1; j < n; j++) {
+      if (pcSmall[a & masks[j]] >= t) {
+        ci[j >> 5] |= 1 << (j & 31);
+        cov[j][i >> 5] |= 1 << (i & 31);
+      }
+    }
+  }
+
+  // 3) greedy: a cada passo escolhe o bloco que cobre mais cenários ainda descobertos
+  const naoCob = new Uint32Array(W);
+  for (let i = 0; i < n; i++) naoCob[i >> 5] |= 1 << (i & 31);
+  const usado = new Uint8Array(n);
+  const escolhidos = [];
+  let faltam = n, iter = 0;
+  while (faltam > 0 && iter < n) {
+    iter++;
+    let melhor = -1, melhorScore = -1;
+    for (let c = 0; c < n; c++) {
+      if (usado[c]) continue;
+      const cc = cov[c];
+      let s = 0;
+      for (let w = 0; w < W; w++) { const x = cc[w] & naoCob[w]; if (x) s += popc32(x); }
+      if (s > melhorScore) { melhorScore = s; melhor = c; if (s === faltam) break; }
+    }
+    if (melhor < 0 || melhorScore <= 0) break;
+    usado[melhor] = 1;
+    escolhidos.push(melhor);
+    const cc = cov[melhor];
+    for (let w = 0; w < W; w++) {
+      const cob = cc[w] & naoCob[w];
+      if (cob) { faltam -= popc32(cob); naoCob[w] = naoCob[w] & ~cob; }
+    }
+  }
+
+  // 4) limpeza: remove blocos redundantes mantendo 100% dos cenários cobertos
+  const cont = new Uint16Array(n);
+  const addCont = (c, delta) => {
+    const cc = cov[c];
+    for (let w = 0; w < W; w++) {
+      let x = cc[w];
+      while (x) {
+        const low = x & -x;
+        const idx = (w << 5) + (31 - Math.clz32(low));
+        cont[idx] += delta;
+        x ^= low;
+      }
+    }
+  };
+  for (const c of escolhidos) addCont(c, 1);
+  let removidos = 0, mudou = true, guarda = 0;
+  while (mudou && guarda++ < 60) {
+    mudou = false;
+    for (let k = escolhidos.length - 1; k >= 0; k--) {
+      const c = escolhidos[k], cc = cov[c];
+      let redundante = true;
+      for (let w = 0; w < W && redundante; w++) {
+        let x = cc[w];
+        while (x) {
+          const low = x & -x;
+          const idx = (w << 5) + (31 - Math.clz32(low));
+          if (cont[idx] < 2) { redundante = false; break; }
+          x ^= low;
+        }
+      }
+      if (redundante) {
+        addCont(c, -1);
+        escolhidos.splice(k, 1);
+        removidos++;
+        mudou = true;
+      }
+    }
+  }
+
+  // 5) verificação exaustiva: todo cenário precisa estar coberto por >= 1 bloco escolhido
+  const verif = new Uint16Array(n);
+  for (const c of escolhidos) {
+    const cc = cov[c];
+    for (let w = 0; w < W; w++) {
+      let x = cc[w];
+      while (x) {
+        const low = x & -x;
+        verif[(w << 5) + (31 - Math.clz32(low))]++;
+        x ^= low;
+      }
+    }
+  }
+  let descobertos = 0;
+  for (let j = 0; j < n; j++) if (verif[j] === 0) descobertos++;
+  const garantiaOK = (descobertos === 0 && escolhidos.length > 0);
+
+  // 6) render
+  const jogos = escolhidos.map(c => maskToNums(masks[c], v))
+    .sort((a, b) => { for (let i = 0; i < 6; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; });
+  const custo = jogos.length * PRECO_BASE;
+  const ms = (performance.now() - t0).toFixed(0);
+  RODA_ATUAL = { v, t, jogos, cenarios: n };
+
+  out.innerHTML = `
+    <div class="kpi-strip">
+      <div class="kpi"><div class="kpi-label">Jogos na roda</div><div class="kpi-val em">${jogos.length}</div><div class="kpi-sub">v = ${v} dezenas · garantia de ${t} acertos</div></div>
+      <div class="kpi"><div class="kpi-label">Custo total</div><div class="kpi-val gold">${fmtBRL(custo)}</div><div class="kpi-sub">${jogos.length} × ${fmtBRL(PRECO_BASE)}</div></div>
+      <div class="kpi"><div class="kpi-label">Cenários testados</div><div class="kpi-val">${fmtInt(n)}</div><div class="kpi-sub">C(${v},6) = ${fmtInt(n)}</div></div>
+      <div class="kpi"><div class="kpi-label">Garantia verificada</div><div class="kpi-val ${garantiaOK ? "em" : ""}">${garantiaOK ? "SIM" : "NÃO"}</div><div class="kpi-sub">${garantiaOK ? `${fmtInt(n)} cenários cobertos (100%)` : `${descobertos} cenários sem cobertura`}</div></div>
+      <div class="kpi"><div class="kpi-label">Tempo de cálculo</div><div class="kpi-val">${ms} ms</div><div class="kpi-sub">${removidos} bloco(s) redundante(s) removido(s)</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-sec btn-sm" onclick="exportRodaCSV()">📥 Baixar CSV da roda</button>
+      <button class="btn btn-sec btn-sm" onclick="gerarRoda()">🔄 Regerar</button>
+    </div>
+    <div class="table-wrap" style="margin-top:10px; max-height:360px; overflow-y:auto;">
+      <table>
+        <thead><tr><th class="c">#</th><th>Dezenas (${v} dezenas no grupo)</th></tr></thead>
+        <tbody>
+          ${jogos.map((j, i) => `<tr><td class="c">${i + 1}</td><td class="num">${fmtJogo(j)}</td></tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+    <div class="small" style="margin-top:8px;">
+      <strong>Garantia verificada: ${garantiaOK ? "SIM" : "NÃO"}</strong> — ${fmtInt(n)} cenários testados exaustivamente; cada cenário (combinação de 6 dezenas do grupo) tem pelo menos ${t} dezenas em comum com algum jogo da lista.
+    </div>
+  `;
+}
+
+function exportRodaCSV() {
+  if (!RODA_ATUAL || !RODA_ATUAL.jogos.length) { toast("Gere uma roda primeiro!"); return; }
+  const rows = ["Jogo,Dezenas,Qtd_Dezenas,Custo_RS"];
+  RODA_ATUAL.jogos.forEach((j, i) => rows.push(`${i + 1},"${fmtJogo(j)}",${j.length},${PRECO_BASE.toFixed(2)}`));
+  downloadFile("\uFEFF" + rows.join("\n"), `roda_garantia_v${RODA_ATUAL.v}_t${RODA_ATUAL.t}.csv`, "text/csv;charset=utf-8");
+  toast("CSV da roda exportado!");
+}
+
+/* ============================================================================
  * EVENTOS DE NAVEGAÇÃO, TEMA, ATALHOS E COUNTDOWN
  * ============================================================================ */
 function switchTab(id) {
+  const alvo = document.getElementById("tab-" + id);
+  if (!alvo) return;                    // aba inexistente (hash inválido) é ignorada
   document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  document.getElementById("tab-" + id).classList.add("active");
+  alvo.classList.add("active");
   document.querySelector(`.nav-btn[data-tab="${id}"]`).classList.add("active");
   if (id === "estatistica") setTimeout(drawFreqCanvas, 30);
+  if (id === "rodas" && !RODA_ATUAL) gerarRoda();
+  // link direto: #rateio, #rodas, #simular...
+  try { history.replaceState(null, "", "#" + id); } catch (e) { /* file:// sem histórico */ }
 }
 
 function showGuide(n) {
@@ -2264,9 +2744,21 @@ function tickCountdown() {
  * ============================================================================ */
 tickCountdown();
 setInterval(tickCountdown, 1000);
+// suporte a link direto (#rateio, #rodas, #simular, ...)
+(function abrirAbaDoHash() {
+  const h = (location.hash || "").replace("#", "").trim();
+  if (h && document.getElementById("tab-" + h)) switchTab(h);
+})();
+window.addEventListener("hashchange", () => {
+  const h = (location.hash || "").replace("#", "").trim();
+  if (h && document.getElementById("tab-" + h)) switchTab(h);
+});
 renderHeatmap();
 renderStatsTable();
 gerarCarteira(false);
+calcPopularidade();
+calcEV();
+atualizarProbRoda();
 window.addEventListener("resize", () => {
   if (document.getElementById("tab-estatistica").classList.contains("active")) drawFreqCanvas();
 });

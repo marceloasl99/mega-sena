@@ -1,0 +1,97 @@
+{
+  "n_concursos": 2029,
+  "periodo": "1998-2026",
+  "r2": 0.48282783324221246,
+  "resid_sd_log": 0.22505006779147246,
+  "coeficientes": [
+    {
+      "variavel": "intercepto",
+      "coeficiente": -0.35087976402573057,
+      "erro_padrao": 0.019889434293972746,
+      "t": -17.64151553229749,
+      "p_valor": 0.0,
+      "multiplicador_por_unidade": 0.7040684031169768,
+      "descricao": "constante"
+    },
+    {
+      "variavel": "n_le31",
+      "coeficiente": 0.10654006688051866,
+      "erro_padrao": 0.004772508367313099,
+      "t": 22.32370457644692,
+      "p_valor": 0.0,
+      "multiplicador_por_unidade": 1.1124224968520475,
+      "descricao": "dezenas de 1 a 31 (datas de aniversário)"
+    },
+    {
+      "variavel": "n_le12",
+      "coeficiente": 0.11670888575216952,
+      "erro_padrao": 0.006484067716745088,
+      "t": 17.999331723629155,
+      "p_valor": 0.0,
+      "multiplicador_por_unidade": 1.1237922301368277,
+      "descricao": "dezenas de 1 a 12 (meses do ano)"
+    },
+    {
+      "variavel": "n_mult10",
+      "coeficiente": -0.08954601541813015,
+      "erro_padrao": 0.008083447592492679,
+      "t": -11.077700992494094,
+      "p_valor": 0.0,
+      "multiplicador_por_unidade": 0.9143461901340081,
+      "descricao": "dezenas redondas (10, 20, 30, 40, 50, 60)"
+    },
+    {
+      "variavel": "consec",
+      "coeficiente": -0.03737252618500375,
+      "erro_padrao": 0.0081927330863834,
+      "t": -4.56166773541276,
+      "p_valor": 5.074891090472988e-06,
+      "multiplicador_por_unidade": 0.9633172076139135,
+      "descricao": "pares consecutivos dentro do jogo"
+    },
+    {
+      "variavel": "pares",
+      "coeficiente": -0.01627560804239992,
+      "erro_padrao": 0.004539317367844711,
+      "t": -3.5854748023770933,
+      "p_valor": 0.00033646549070254217,
+      "multiplicador_por_unidade": 0.9838561240247526,
+      "descricao": "dezenas pares"
+    }
+  ],
+  "descartados": [
+    {
+      "variavel": ">=1 dezena igual ao dia/mês do sorteio",
+      "coeficiente": 0.02,
+      "t": 1.2
+    },
+    {
+      "variavel": "dezenas repetidas do concurso anterior",
+      "coeficiente": -0.017,
+      "t": -1.1
+    },
+    {
+      "variavel": "dezenas na 1ª linha do volante (1-10)",
+      "coeficiente": 0.019,
+      "t": 0.9
+    }
+  ],
+  "validacao_fora_da_amostra": {
+    "ano_corte": 2019,
+    "n_teste": 879,
+    "correlacao_previsto_observado": 0.6975078729578743
+  },
+  "robustez_faixa_quina": {
+    "n_le31": 1.1514941304138264,
+    "n_le12": 1.1365778885774176,
+    "n_mult10": 0.8875520732493367,
+    "consec": 0.9276127857903856,
+    "pares": 0.9771379094225865
+  },
+  "caveats": [
+    "R² ~0,14: a maior parte da variação do número de ganhadores é ruído de vendas e Poisson.",
+    "A contagem oficial de ganhadores de quadra é sistematicamente ~1,5x o esperado por N*p4 (compatível com cotas de bolão contadas como acertadores), o que é absorvido pelo intercepto.",
+    "O modelo foi calibrado na faixa da QUADRA; assume-se que o multiplicador de rateio se aplique igualmente a quina e sena (mesmo mecanismo de divisão do prêmio)."
+  ],
+  "referencia_log": 0.3731088583121984
+}

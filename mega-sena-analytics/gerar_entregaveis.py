@@ -12,6 +12,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import pandas as pd
+
 from modules.analise_estatistica import (
     calcular_tabela_frequencias,
     extrair_contagens_de_historico,
@@ -33,6 +35,111 @@ from modules.coleta_dados import (
 from modules.otimizador import comparar_cenarios_e_recomendar, comparar_todas_estrategias
 from modules.probabilidades import PRECO_APOSTA_SIMPLES_PADRAO, tabela_modalidades
 from modules.simulador import simular_varias_carteiras
+
+
+def gerar_entregaveis_analiticos(results_dir: Path, seed: int = 42) -> dict:
+    """
+    Entregáveis da camada analítica profunda (2026):
+    - valor esperado e retorno empírico;
+    - modelo de popularidade (seleção consciente) + evidência por faixa;
+    - rodas com garantia verificada;
+    - bateria de testes de aleatoriedade;
+    - auditoria das eras de preço da aposta.
+    """
+    import json
+
+    from modules import aleatoriedade as aleat
+    from modules import premiacao as prem
+    from modules import popularidade as pop
+    from modules.base_enriquecida import (
+        carregar_base_completa,
+        estimar_epocas_de_preco_por_dados,
+    )
+    from modules.roda import tabela_rodas
+
+    base = carregar_base_completa()
+    saida: dict = {}
+
+    # Retorno empírico e regras
+    prem.tabela_regras().to_csv(results_dir / "regras_premiacao.csv", index=False, encoding="utf-8")
+    ret_ano = prem.retorno_empirico_por_ano(base)
+    ret_ano.to_csv(results_dir / "retorno_empirico_por_ano.csv", index=False, encoding="utf-8")
+    saida["retorno_empirico"] = prem.retorno_empirico_global(base)
+
+    # Valor esperado por tamanho de aposta
+    # Duas leituras complementares:
+    #  (a) pela REGRA: só o que é distribuído no concurso (pote do fluxo corrente);
+    #  (b) EMPÍRICO: prêmios realmente pagos / arrecadação — inclui o efeito do
+    #      acumulado, que é o que faz o retorno médio real ser bem maior que (a).
+    tip = prem.premios_tipicos_recentes(base)
+    arrec = tip["arrecadacao_mediana"] or 5e7
+    pools = prem.pools_por_regra(arrec)
+    retorno_emp = prem.retorno_empirico_global(base)["retorno_sobre_arrecadacao"]
+    linhas = []
+    for n_dez in range(6, 15):
+        from modules.probabilidades import combinacoes_simples, preco_aposta
+
+        comb = combinacoes_simples(n_dez)
+        custo = preco_aposta(n_dez)
+        # Potes da regra vigente (não inclui o acumulado de concursos anteriores —
+        # é a estimativa conservadora de um concurso regular).
+        ev = prem.valor_esperado_aposta(
+            pool_sena=pools["pool_sena"],
+            pool_quina=pools["pool_quina"],
+            pool_quadra=pools["pool_quadra"],
+            bilhetes_em_circulacao=arrec / PRECO_APOSTA_SIMPLES_PADRAO,
+        )
+        linhas.append(
+            {
+                "dezenas": n_dez,
+                "combinacoes_simples": comb,
+                "custo": custo,
+                "ev_por_combinacao_pela_regra": ev["ev_total"],
+                "retorno_pela_regra_pct": ev["retorno_pct"],
+                "ev_total_pela_regra": round(ev["ev_total"] * comb, 2),
+                "retorno_empirico_pct": round(retorno_emp * 100, 2),
+                "ev_total_empirico": round(custo * retorno_emp, 2),
+                "perda_esperada_empirica": round(custo * (1 - retorno_emp), 2),
+            }
+        )
+    df_ev = pd.DataFrame(linhas)
+    df_ev.to_csv(results_dir / "valor_esperado_por_modalidade.csv", index=False, encoding="utf-8")
+    saida["valor_esperado"] = df_ev.to_dict(orient="records")
+
+    # Popularidade
+    modelo = pop.estimar_modelo(base)
+    pop.salvar_modelo(modelo)
+    pop.comparar_com_historico().to_csv(
+        results_dir / "popularidade_por_faixa.csv", index=False, encoding="utf-8"
+    )
+    saida["popularidade"] = {
+        "r2": modelo["r2"],
+        "n_concursos": modelo["n_concursos"],
+        "validacao": modelo["validacao_fora_da_amostra"],
+        "resumo_indice": pop.resumo_distribuicao(modelo, n=20_000),
+    }
+
+    # Rodas
+    tabela_rodas((9, 10, 11, 12, 13, 14, 15)).to_csv(
+        results_dir / "rodas_garantia_4se6.csv", index=False, encoding="utf-8"
+    )
+
+    # Aleatoriedade
+    rel = aleat.bateria_completa(base, n_sim_calibracao=60)
+    (results_dir / "testes_aleatoriedade.json").write_text(
+        json.dumps(rel, ensure_ascii=False, indent=2, default=float), encoding="utf-8"
+    )
+    saida["testes_rejeitados_5pct"] = rel["testes_rejeitados_5pct"]
+    saida["veredito"] = rel["veredito"]
+
+    # Auditoria das eras de preço + Mega da Virada
+    estimar_epocas_de_preco_por_dados(base).to_csv(
+        results_dir / "auditoria_epocas_preco.csv", index=False, encoding="utf-8"
+    )
+    prem.historico_mega_da_virada(base).to_csv(
+        results_dir / "mega_da_virada_historico.csv", index=False, encoding="utf-8"
+    )
+    return saida
 
 
 def executar_pipeline(
@@ -144,6 +251,10 @@ def executar_pipeline(
         metadata=dados["metadata"],
     )
 
+    # 7. Camada analítica profunda (valor esperado, popularidade/rateio, rodas,
+    #    testes de aleatoriedade, auditoria de preços)
+    analiticos = gerar_entregaveis_analiticos(results_dir, seed=seed)
+
     return {
         "df_freq": df_freq,
         "teste_q": teste_q,
@@ -153,6 +264,7 @@ def executar_pipeline(
         "df_sim": df_sim,
         "plano_recibos": plano_recibos,
         "df_part": df_part,
+        "analiticos": analiticos,
     }
 
 

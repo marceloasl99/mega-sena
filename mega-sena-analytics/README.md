@@ -14,7 +14,8 @@ estatísticos rigorosos, Monte Carlo e geração de recibos compatíveis com as 
 
 ```
 mega-sena-analytics/
-├── dashboard.py                  # Dashboard Streamlit interativo (9 páginas)
+├── dashboard.py                  # Dashboard Streamlit interativo (13 páginas)
+├── docs/PESQUISA_LITERATURA.md   # Pesquisa agregada: 18 fontes + o que foi testado/descartado
 ├── gerar_entregaveis.py          # Pipeline CLI que gera todos os resultados
 ├── pesquisa_previa_mega_sena_2026.md   # Pesquisa-base (obrigatória p/ localizar_raiz_projeto)
 ├── requirements.txt              # Dependências Python
@@ -27,9 +28,16 @@ mega-sena-analytics/
 │   ├── otimizador.py             # Cenários A–F por orçamento + recomendação
 │   ├── simulador.py              # Monte Carlo de concursos x carteiras
 │   ├── bolao.py                  # Regras CAIXA, recibos, rateio, PDF
-│   └── coleta_dados.py           # Download e validação do histórico CAIXA
-├── tests/                        # pytest — 22 testes
-├── data/                         # CSVs gerados (historico_original/tratado, frequencias, atrasos, metadata)
+│   ├── coleta_dados.py           # Download e validação do histórico CAIXA
+│   ├── base_enriquecida.py       # (novo) ganhadores/prêmios das 3 faixas, arrecadação, ordem de sorteio
+│   ├── premiacao.py              # (novo) regras oficiais, retorno empírico, valor esperado com rateio
+│   ├── popularidade.py           # (novo) seleção consciente — o único efeito real em loteria
+│   ├── roda.py                   # (novo) rodas com garantia verificada (covering/lotto designs)
+│   ├── aleatoriedade.py          # (novo) 13 testes com p-valores calibrados por Monte Carlo
+│   └── dashboard_extra.py        # (novo) páginas 10-13 do dashboard
+├── tests/                        # pytest — 52 testes
+├── docs/PESQUISA_LITERATURA.md   # (novo) pesquisa agregada: 18 fontes, métodos e descartes
+├── data/                         # base completa + bruta, modelo_popularidade.json, metadata
 └── results/                      # Entregáveis: CSVs, JSONs e PDF
 
 ../mega-sena-bolao-optimizer.html # Aplicativo web standalone (ver seção abaixo)
@@ -56,7 +64,7 @@ python -m modules.coleta_dados --atualizar
 pytest tests/ -v
 ```
 
-### Dashboard (9 páginas)
+### Dashboard (13 páginas)
 
 1. **Visão Geral** — métricas da base, Mega da Virada e recomendação automática
 2. **Análise Estatística** — heatmap do volante, z-scores, ranking, atrasos, pares/trincas, padrões estruturais
@@ -67,6 +75,10 @@ pytest tests/ -v
 7. **Simulador Monte Carlo** — 100 mil+ sorteios uniformes contra carteiras reais
 8. **Gestão do Bolão** — participantes, cotas, rateio de prêmios, plano de recibos CAIXA
 9. **Histórico e Auditoria** — atualização online, divergências documentadas, PDF
+10. **Prêmios e Valor Esperado** — *(novo)* regras oficiais, retorno empírico, EV por faixa, Mega da Virada
+11. **Popularidade e Rateio** — *(novo)* modelo de seleção consciente e gerador de combinações impopulares
+12. **Rodas com Garantia** — *(novo)* geração, verificação exaustiva e Monte Carlo comparativo
+13. **Testes de Aleatoriedade** — *(novo)* posição, espera, soma, estratégias walk-forward, sobredispersão
 
 ---
 

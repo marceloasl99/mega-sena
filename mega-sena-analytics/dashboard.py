@@ -49,6 +49,12 @@ from modules.coleta_dados import (
     localizar_raiz_projeto,
 )
 from modules.combinatoria import formatar_aposta, matriz_sobreposicao, metricas_cobertura_carteira
+from modules.dashboard_extra import (
+    pagina_aleatoriedade,
+    pagina_popularidade,
+    pagina_premios,
+    pagina_rodas,
+)
 from modules.gerador_apostas import ESTRATEGIAS_DESCRICAO, gerar_carteira
 from modules.otimizador import comparar_cenarios_e_recomendar, comparar_todas_estrategias
 from modules.probabilidades import (
@@ -260,6 +266,10 @@ pagina = st.sidebar.radio(
         "7. Simulador Monte Carlo",
         "8. Gestão do Bolão",
         "9. Histórico e Auditoria",
+        "10. Prêmios e Valor Esperado",
+        "11. Popularidade e Rateio",
+        "12. Rodas com Garantia",
+        "13. Testes de Aleatoriedade",
     ],
 )
 
@@ -940,3 +950,19 @@ elif pagina == "9. Histórico e Auditoria":
             file_name="relatorio_estatistico.pdf",
             mime="application/pdf",
         )
+
+# ==================== PÁGINA 10 — PRÊMIOS E VALOR ESPERADO ====================
+elif pagina == "10. Prêmios e Valor Esperado":
+    pagina_premios()
+
+# ==================== PÁGINA 11 — POPULARIDADE E RATEIO ====================
+elif pagina == "11. Popularidade e Rateio":
+    pagina_popularidade()
+
+# ==================== PÁGINA 12 — RODAS COM GARANTIA ====================
+elif pagina == "12. Rodas com Garantia":
+    pagina_rodas()
+
+# ==================== PÁGINA 13 — TESTES DE ALEATORIEDADE ====================
+elif pagina == "13. Testes de Aleatoriedade":
+    pagina_aleatoriedade()

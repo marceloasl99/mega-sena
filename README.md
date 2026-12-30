@@ -1,77 +1,103 @@
 # 🎯 Mega-Sena Analytics & Bolão Optimizer
 
-> **Análise estatística rigorosa, planejamento financeiro e otimização combinatória para a Mega-Sena** —
-> com dados reais do histórico oficial (concursos 1–3099), testes estatísticos, simulação Monte Carlo,
-> regras oficiais do Bolão CAIXA e um app web que funciona direto no navegador.
+> **Análise estatística rigorosa, valor esperado real, modelo de rateio (seleção
+> consciente), rodas com garantia verificada e planejamento de bolão** — com os
+> 3.099 concursos oficiais (1996-2026), testes estatísticos com p-valores
+> calibrados por Monte Carlo, regras oficiais da CAIXA e um app web que roda
+> direto no navegador.
 
 [![GitHub Pages](https://img.shields.io/badge/app%20online-GitHub%20Pages-2ea44f?logo=github)](https://marceloasl99.github.io/mega-sena/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python)](mega-sena-analytics/requirements.txt)
-[![Streamlit](https://img.shields.io/badge/dashboard-Streamlit-ff4b4b?logo=streamlit)](mega-sena-analytics/dashboard.py)
-[![Tests](https://img.shields.io/badge/tests-22%20passing-brightgreen)](mega-sena-analytics/tests/)
+[![Streamlit](https://img.shields.io/badge/dashboard-Streamlit%20·%2013%20p%C3%A1ginas-ff4b4b?logo=streamlit)](mega-sena-analytics/dashboard.py)
+[![Tests](https://img.shields.io/badge/tests-52%20passing-brightgreen)](mega-sena-analytics/tests/)
 
 > ⚠️ **Não afiliado à CAIXA.** Ferramenta educacional e de pesquisa.
 > Frequências históricas **não alteram** a probabilidade de sorteios futuros justos.
+> O valor esperado é **negativo** e nenhuma estratégia o torna positivo.
 > Aposte com responsabilidade.
+
+---
+
+## 🔑 A conclusão que vale mais que qualquer "método"
+
+Todos os 50.063.860 sêxtuplos têm a mesma chance. Mas o prêmio é **dividido entre os
+acertadores** — e as pessoas não escolhem dezenas ao acaso.
+
+> **O único efeito real, mensurável e explorável em loteria é o rateio.**
+> Escolher uma combinação impopular aumenta a sua parte do prêmio em ~1,2x–1,5x.
+> Nunca o suficiente para tornar a aposta positiva — mas é real, é medido nos
+> dados oficiais brasileiros e está implementado aqui.
+
+| Dezenas ≤ 31 na combinação sorteada | Ganhadores de quadra / esperado | Concursos |
+|---:|---:|---:|
+| 0 | **0,671** | 17 |
+| 1 | 0,720 | 153 |
+| 2 | 0,842 | 451 |
+| 3 | 0,967 | 698 |
+| 4 | 1,097 | 493 |
+| 5 | 1,372 | 183 |
+| 6 | **1,651** | 34 |
+
+*Evidência sem modelo nenhum, medida em 2.029 concursos com arrecadação publicada
+(2009-2026). Combinação com todas as dezenas acima de 31 divide o prêmio com ~2,5×
+menos gente.* A pesquisa que sustenta isso está em
+[`mega-sena-analytics/docs/PESQUISA_LITERATURA.md`](mega-sena-analytics/docs/PESQUISA_LITERATURA.md)
+(Chernoff 1981 · Stern & Cover 1989 · Joe 1990 · Haigh 1997 · Simon 1998 ·
+Cox et al. 1998 · Baker & McHale 2009 · Polin et al. 2021).
 
 ---
 
 ## 🌐 Aplicativo web — use agora, sem instalar nada
 
 **▶ [Abrir o app online](https://marceloasl99.github.io/mega-sena/)**
-(ou abra `mega-sena-bolao-optimizer.html` localmente — é um único arquivo, ~113 KB, zero dependências)
-
-O app reúne em 5 abas tudo o que você precisa para planejar apostas e bolões:
+(ou abra `mega-sena-bolao-optimizer.html` localmente — arquivo único, zero dependências,
+links diretos por aba: `#rateio`, `#rodas`, `#simular`…)
 
 | Aba | O que faz |
 |---|---|
-| **🎲 Simular** | Digite um valor (ex.: R$ 200), escolha a estratégia e receba os jogos prontos para copiar — com a chance real de cada prêmio |
-| **📊 Estatística** | Frequências reais dos 3.099 concursos embutidas no arquivo: ranking de dezenas, gráfico do volante, mais/menos sorteadas |
-| **📖 Guia** | Como apostar online sem sair de casa (app Loterias CAIXA, portal, Pix/cartão), Mega da Virada 2026, regras de bolão e CPF |
-| **👥 Bolões** | Orçamento + participantes → valor por pessoa, cotas, rateio de prêmios e validação automática das regras oficiais |
-| **🔢 Modalidades** | Comparador 6–20 dezenas: custo oficial, combinações internas e probabilidades exatas |
+| **🎲 Simular** | Digite um valor (ex.: R$ 200), escolha a estratégia e receba os jogos prontos — com a chance real de cada prêmio |
+| **👥 Bolões** | Orçamento + participantes → valor por pessoa, cotas, rateio e validação das regras oficiais |
+| **📝 Como Apostar** | Como apostar online (app Loterias CAIXA, Pix/cartão), Mega da Virada 2026, regras de bolão e CPF |
+| **📊 Estatística** | Frequências reais dos 3.099 concursos: ranking de dezenas, volante, mais/menos sorteadas |
+| **📐 Modalidades** | Comparador 6–20 dezenas: custo oficial, combinações internas, probabilidades exatas |
+| **🧠 Rateio & Valor Esperado** | *(novo)* Índice de popularidade do seu jogo, evidência oficial do efeito aniversário e calculadora de valor esperado com as regras vigentes |
+| **🛞 Rodas com Garantia** | *(novo)* Gera rodas (covering/lotto designs) com **garantia verificada exaustivamente**, custo, e a probabilidade real de a garantia ser acionada |
 
-**Recursos:** countdown ao vivo para o sorteio da Mega da Virada, persistência em `localStorage`,
-exportação em **PDF, TXT, CSV e JSON**, combinatória verificada contra a tabela oficial da CAIXA.
+**Recursos:** countdown ao vivo para a Mega da Virada 3100, persistência em
+`localStorage`, exportação em PDF/TXT/CSV/JSON.
 
 ---
 
 ## 🐍 Projeto Python — análise completa
 
-### Instalação
-
 ```bash
 cd mega-sena-analytics
-pip install -r requirements.txt   # streamlit, plotly, pandas, numpy, scipy, reportlab, requests
+pip install -r requirements.txt    # streamlit, plotly, pandas, numpy, scipy, reportlab, requests
+
+streamlit run dashboard.py                                         # 13 páginas → localhost:8501
+python gerar_entregaveis.py --orcamento 200 --participantes 4      # gera results/ (15 arquivos)
+python -m modules.popularidade                                     # modelo de rateio
+python -m modules.premiacao                                        # valor esperado e Virada
+python -m modules.aleatoriedade                                    # bateria de testes
+python -m modules.base_enriquecida                                 # reconstrói e audita a base
+pytest tests/ -q                                                   # 52 testes
 ```
 
-### Como usar
+### As 13 páginas do dashboard
 
-```bash
-# Dashboard interativo (9 páginas) → http://localhost:8501
-streamlit run dashboard.py
-
-# Pipeline completo → gera results/ (CSVs + relatório PDF)
-python gerar_entregaveis.py --orcamento 200 --participantes 4 --seed 42
-
-# Atualizar histórico direto da API oficial da CAIXA (requer internet)
-python -m modules.coleta_dados --atualizar
-
-# Testes
-pytest tests/ -v    # 22 testes
-```
-
-### As 9 páginas do dashboard
-
-1. **Visão Geral** — métricas da base, Mega da Virada e recomendação automática de composição
-2. **Análise Estatística** — heatmap no formato do volante, z-scores, ranking com correções
-   múltiplas, atrasos, pares/trincas e padrões estruturais (soma, faixas, consecutivos)
+1. **Visão Geral** — métricas da base, Mega da Virada, recomendação automática
+2. **Análise Estatística** — heatmap do volante, z-scores, correções múltiplas, atrasos, pares/trincas, padrões estruturais
 3. **Planejador Financeiro** — orçamento, reservas, tarifa de serviço, cenários rápidos
 4. **Comparador de Modalidades** — 6 a 20 dezenas com probabilidades exatas
-5. **Gerador de Apostas** — 6 estratégias de geração + exportação CSV/texto
+5. **Gerador de Apostas** — 6 estratégias + exportação
 6. **Comparador de Estratégias** — igualdade de condições, métricas de cobertura
 7. **Simulador Monte Carlo** — ≥100 mil sorteios uniformes contra carteiras reais
-8. **Gestão do Bolão** — participantes, cotas, rateio de prêmios por cenário, recibos CAIXA
-9. **Histórico e Auditoria** — atualização online, divergências documentadas, PDF
+8. **Gestão do Bolão** — cotas, rateio por cenário, recibos CAIXA
+9. **Histórico e Auditoria** — atualização online, divergências, PDF
+10. **Prêmios e Valor Esperado** — *(novo)* regras oficiais, retorno empírico, EV por faixa, calculadora, Mega da Virada, "quanto tempo até acertar"
+11. **Popularidade e Rateio** — *(novo)* modelo de seleção consciente, evidência, teste do seu jogo, gerador de combinações impopulares
+12. **Rodas com Garantia** — *(novo)* geração, verificação exaustiva, comparação por Monte Carlo
+13. **Testes de Aleatoriedade** — *(novo)* uniformidade, posição de sorteio, espera geométrica, soma, estratégias walk-forward, sobredispersão
 
 ---
 
@@ -79,42 +105,78 @@ pytest tests/ -v    # 22 testes
 
 ```
 mega-sena-analytics/
-├── dashboard.py               # Interface Streamlit (9 páginas)
-├── gerar_entregaveis.py       # Pipeline CLI reproduzível
-├── pesquisa_previa_mega_sena_2026.md   # Fonte auditada das frequências
+├── dashboard.py                       # Interface Streamlit (13 páginas)
+├── gerar_entregaveis.py               # Pipeline CLI reproduzível
+├── docs/PESQUISA_LITERATURA.md        # Pesquisa agregada + fontes + o que foi descartado
+├── pesquisa_previa_mega_sena_2026.md  # Fonte auditada das frequências (SHA-256)
 ├── modules/
-│   ├── probabilidades.py      # Hipergeométrica exata, preço C(n,6)×R$6, valor esperado
-│   ├── combinatoria.py        # Dezenas/pares/trincas cobertas, matriz de sobreposição
-│   ├── analise_estatistica.py # χ² sem reposição, Bonferroni, Benjamini-Hochberg, Monte Carlo
-│   ├── gerador_apostas.py     # aleatoria | historico_completo | historico_recente | mista
-│   │                          # diversificacao | otimizacao_combinatoria
-│   ├── otimizador.py          # Cenários A–F por orçamento + recomendação c/ parecer técnico
-│   ├── simulador.py           # Monte Carlo vetorizado (chunked GEMM), IC95% Wilson
-│   ├── bolao.py               # Regras CAIXA, recibos, rateio, relatório PDF
-│   └── coleta_dados.py        # API CAIXA, validação, auditoria SHA-256, modo offline
-├── tests/                     # 22 testes pytest
-├── data/                      # historico_original/tratado.csv, frequencias, atrasos, metadata
-└── results/                   # Entregáveis gerados (gitignored — regenera com o pipeline)
+│   ├── base_enriquecida.py   # (novo) base completa: ganhadores e prêmios das 3 faixas,
+│   │                         #   arrecadação, ordem de sorteio, eras de preço auditadas
+│   ├── premiacao.py          # (novo) regras oficiais (43,79% · 40/13/15/22/10), retorno
+│   │                         #   empírico, EV com rateio, simulador da Virada, paciência
+│   ├── popularidade.py       # (novo) modelo de seleção consciente: estimação, validação
+│   │                         #   fora da amostra, índice e gerador de combinações impopulares
+│   ├── roda.py               # (novo) covering/lotto designs: lazy greedy, limite de
+│   │                         #   Schönheim, verificação exaustiva, Monte Carlo
+│   ├── aleatoriedade.py      # (novo) bateria de testes + calibração Monte Carlo
+│   ├── probabilidades.py     # Hipergeométrica exata, preço C(n,6)×R$6, valor esperado
+│   ├── combinatoria.py       # Dezenas/pares/trincas cobertas, matriz de sobreposição
+│   ├── analise_estatistica.py# χ² sem reposição, Bonferroni, BH, Monte Carlo
+│   ├── gerador_apostas.py    # 6 estratégias de geração
+│   ├── otimizador.py         # Cenários A–F por orçamento + parecer técnico
+│   ├── simulador.py          # Monte Carlo vetorizado, IC95% Wilson
+│   ├── bolao.py              # Regras CAIXA, recibos, rateio, relatório PDF
+│   ├── coleta_dados.py       # API CAIXA, validação, auditoria SHA-256
+│   └── dashboard_extra.py    # (novo) páginas 10-13 do dashboard
+├── data/
+│   ├── raw/arquivomega_megasena_1-3099.csv   # base bruta da fonte (auditável)
+│   ├── historico_completo.csv                # (novo) 3.099 × 33 colunas
+│   ├── historico_original.csv / historico_tratado.csv
+│   ├── modelo_popularidade.json              # (novo) coeficientes e validação
+│   └── metadata_base.json                    # hashes, fontes, datas
+├── tests/                    # 52 testes (probabilidades, combinatória, orçamento,
+│                             #   popularidade, premiação, rodas, aleatoriedade, base)
+└── results/                  # 15 entregáveis gerados (gitignored)
 ```
 
-### Decisões técnicas relevantes
+### Decisões técnicas que mudaram nesta versão
 
-- **Probabilidades exatas**, nunca simuladas: P(Sena) = 1/50.063.860 por aposta simples;
-  uma aposta de *n* dezenas contém C(n,6) combinações e custa C(n,6) × R$ 6,00 —
-  logo **mesma probabilidade por real gasto**, sempre
+- **Base de dados real e completa**: ganhadores e prêmios das **três faixas**,
+  arrecadação, ordem de sorteio e reserva da Virada para todos os 3.099 concursos —
+  mantendo a base bruta da fonte ao lado para auditoria. As 6 dezenas foram conferidas
+  contra a base anterior: **zero divergências em 3.099 concursos**.
+- **Preços oficiais auditados pelos dados**: detecção de ponto de mudança na série
+  arrecadação/bilhetes recupera as eras R$ 3,50 (2015), R$ 4,50 (concurso 2207),
+  R$ 5,00 (2023) e R$ 6,00 (concurso 2887) — coincidindo com as portarias.
+- **Probabilidades exatas**, nunca simuladas — e conferidas contra a tabela oficial da
+  CAIXA (1 em 50.063.860 / 154.518 / 2.332). *Correção desta versão:* C(6,4)·C(54,2) =
+  21.465 combinações (a versão anterior usava 13.995 por engano).
 - **Qui-quadrado corrigido para amostragem sem reposição** (fator 59/54) e dupla
-  correção de comparações múltiplas (Bonferroni + Benjamini-Hochberg)
-- **Monte Carlo vetorizado** para uniformidade histórica e simulação de carteiras,
-  com variáveis controladas (common random numbers) para comparações justas
-- **Seed reproduzível** em todos os geradores — resultados auditáveis
-- **Auditoria de dados**: SHA-256 dos arquivos, validação de 6 dezenas ∈ [1,60],
-  concursos sequenciais, divergências vs. fonte secundária documentadas (8 × ±1)
+  correção de comparações múltiplas (Bonferroni + Benjamini-Hochberg).
+- **p-valores calibrados por Monte Carlo** onde a estatística não segue a distribuição
+  nominal: o qui-quadrado do tempo de espera tem média nula de **2.070**, não 11 —
+  sem calibrar, qualquer histórico justo seria "rejeitado".
+- **Valor esperado com rateio**: `EV = p_faixa · pote · E[1/(1+Poisson(λ))]`, com
+  `λ = N·p·multiplicador`. É a única forma correta de calcular o prêmio **compartilhado**.
+- **Seed reproduzível** em todos os geradores — resultados auditáveis.
 
 ---
 
-## 📊 Resultados da análise (histórico 1–3099)
+## 📊 Resultados principais (base 1–3099, 11/03/1996 a 15/12/2026)
 
-### Teste de uniformidade
+### Retorno ao apostador
+
+| Métrica | Valor |
+|---|---|
+| Retorno **empírico** (prêmios pagos ÷ arrecadação) | **32,8%** (2.030 concursos) |
+| Perda esperada por R$ 1 apostado | **R$ 0,67** |
+| Prêmio bruto previsto na regra vigente | 43,79% |
+| Prêmio líquido após IR de 13,8% | 37,75% |
+
+> O valor empírico de 32,8% é consistente com o "prêmio líquido de 32,2%" divulgado
+> pela própria CAIXA — o teste definitivo de honestidade do projeto.
+
+### Teste de uniformidade (3.099 concursos)
 
 | Métrica | Valor |
 |---|---|
@@ -123,16 +185,33 @@ mega-sena-analytics/
 | Amplitude observada | 115 aparições (250–365) |
 
 > Interpretação honesta: o histórico **não** é perfeitamente uniforme — mas isso mede o
-> passado (trocas de equipamento ao longo de 30 anos). **Não constitui vantagem preditiva**:
-> em sorteios justos, cada dezena tem 10% de chance em todo concurso.
+> passado (trocas de equipamento ao longo de 30 anos). **Não constitui vantagem
+> preditiva**: em sorteios justos, cada dezena tem 10% de chance em todo concurso.
 
-### Frequências extremas
+### Bateria de aleatoriedade (13 testes)
 
-| Categoria | Dezenas |
-|---|---|
-| 🔥 Mais frequentes | 10 (365), 53 (352), 05 (337), 37 (336), 27 (334) |
-| ❄️ Menos frequentes | 26 (250), 21 (262), 55 (265), 15 (276), 22 (281) |
-| ⏳ Mais atrasadas pós-3099 | 26 (52 concursos), 56 (41), 15 (39) |
+| Teste | Resultado | Veredito |
+|---|---|---|
+| Uniformidade global | p = 0,0028 | rejeita (sem valor preditivo) |
+| Posição de sorteio (1ª a 6ª bola) | p = 0,09 a 0,81 | não rejeita |
+| Tempo de espera geométrico | p empírico 0,29 | não rejeita |
+| Distribuição da soma | p empírico 0,41 | não rejeita |
+| Estratégia "mais quentes" | 0,629 vs 0,600 acertos | não rejeita (p = 0,092 c/ Bonferroni) |
+| Estratégia "mais atrasadas" | 0,579 vs 0,600 | não rejeita |
+| **Sobredispersão dos ganhadores** | índice de Pearson **1.219,5** (Poisson = 1,0) | **rejeita aleatoriedade dos apostadores** |
+
+### Modelo de popularidade (seleção consciente)
+
+| Variável | Efeito por unidade | t |
+|---|---:|---:|
+| dezena ≤ 31 (aniversário) | × **1,113** | 19,9 |
+| dezena ≤ 12 (meses) | × **1,123** | 15,3 |
+| dezena redonda (10,20,…,60) | × 0,910 | −10,4 |
+| pares consecutivos | × 0,962 | −4,2 |
+| dezena par | × 0,984 | −3,1 |
+
+R² = 0,42 · validação fora da amostra r = 0,65 · mesma direção na faixa da quina ·
+2.029 concursos · erros-padrão robustos HC1.
 
 ### Comparação de estratégias (igualdade de condições, 33 jogos)
 
@@ -144,8 +223,21 @@ mega-sena-analytics/
 | Diversificação | 60/60 | 454 | idêntica |
 | **Otimização combinatória** | **60/60** | **495** | idêntica |
 
-**Conclusão central do projeto:** não existe estratégia com maior probabilidade de Sena —
-o que muda é a *cobertura descritiva* e a *sobreposição* entre apostas.
+**Conclusão central:** não existe estratégia com maior probabilidade de Sena — o que
+muda é a *cobertura descritiva*, a *sobreposição* entre apostas e o *rateio esperado*.
+
+### Rodas com garantia verificada (4 acertos se as 6 sorteadas estiverem no grupo)
+
+| Grupo | Jogos | Custo | Cenários verificados | P(atingir o grupo) |
+|---:|---:|---:|---:|---:|
+| 10 dezenas | 3 | R$ 18 | 210 | 0,000419% |
+| 12 dezenas | 6 | R$ 36 | 924 | 0,001846% |
+| 14 dezenas | 18 | R$ 108 | 3.003 | 0,005998% |
+| 15 dezenas | 24 | R$ 144 | 5.005 | 0,009997% |
+
+> Compare: um único volante de 15 dezenas custa R$ 30.030 e tem a *mesma* garantia
+> condicional. A roda entrega a garantia por R$ 144 — mas a garantia só é acionada em
+> ~0,01% dos sorteios. É seguro estatístico, não vantagem.
 
 ---
 
@@ -153,13 +245,18 @@ o que muda é a *cobertura descritiva* e a *sobreposição* entre apostas.
 
 | Item | Informação |
 |---|---|
-| Prêmio estimado | **~R$ 1 bilhão** (acumulado parcial ~R$ 199M) |
+| Prêmio estimado | **R$ 1 bilhão** (reserva acumulada: R$ 198,9 milhões) |
 | Sorteio | **01/01/2027 às 11h** |
 | Apostas individuais | até 31/12/2026 às 22h |
 | Cotas de bolões digitais | até 01/01/2027 às 9h |
 | Onde comprar | app **Loterias CAIXA** ou `loteriasonline.caixa.gov.br` (CPF + Pix/cartão) |
 
-### Regras do Bolão CAIXA (verificadas em 29/12/2026)
+Com ~500 milhões de apostas em circulação, o esperado são ~10 co-acertadores da sena;
+a probabilidade de ganhar **sozinho** é ~0,005%. Valor esperado: **~R$ 2,01 por aposta
+de R$ 6,00** (retorno ~33%). Com a combinação mais impopular possível, ~R$ 2,9 (48%) —
+ainda assim, negativo.
+
+### Regras do Bolão CAIXA
 
 | Dezenas/aposta | Cotas | Valor do bolão | Cota mínima |
 |---|---|---|---|
@@ -168,38 +265,40 @@ o que muda é a *cobertura descritiva* e a *sobreposição* entre apostas.
 | 8–9 | 2–100 | C(n,6) × R$6 | R$ 8,00 |
 | 10+ | 2–100 | C(n,6) × R$6 | = bolão mín./100 |
 
-Regras comuns: **máx. 10 apostas por recibo**, todas com a **mesma quantidade de dezenas**;
-cada cota gera **recibo individual** resgatável pelo próprio CPF; tarifa de serviço de até
-**35%** em bolões prontos/canal online (bolão montado pelo grupo no balcão pode ter tarifa zero).
+Máx. 10 apostas por recibo, todas com a mesma quantidade de dezenas; cada cota gera
+recibo individual resgatável pelo próprio CPF; tarifa de serviço de até 35% em bolões
+prontos/canal online.
 
 ---
 
-## 🧪 Experimento documentado — backtest dos jogos com viés
+## 🧪 Experimentos documentados
 
-Dois lotes de 100 jogos gerados com ponderação por frequência histórica foram testados
-contra os concursos 3080–3099 (**4.000 apostas, R$ 24.000 simulados**):
+**Backtest dos jogos com viés** — 100 jogos ponderados por frequência histórica contra
+os concursos 3080–3099 (4.000 apostas, R$ 24.000 simulados): 0 Sena, 0 Quina, 0 Quadra
+(esperado ~1,7 Quadras; probabilidade de zero ~18% — resultado comum).
 
-| Lote | Base de frequências | Sena | Quina | Quadra |
-|---|---|---|---|---|
-| 1 | concursos 1–3099 | 0 | 0 | 0 |
-| 2 | concursos 1–3079 (out-of-sample) | 0 | 0 | 0 |
-
-Esperado: ~1,7 Quadras no total · Obtido: 0 (probabilidade ~18% — resultado comum).
-
-> **Conclusão honesta:** com 4.000 apostas não há poder estatístico para distinguir viés de
-> aleatoriedade. O projeto registra o experimento justamente para documentar esse limite —
-> é o comportamento correto de uma ferramenta que se propõe rigorosa.
+**Por que isso não desmente o modelo de rateio:** o rateio não altera a *probabilidade*
+de acertar; altera o *valor recebido* quando se acerta. São coisas diferentes e o
+projeto separa explicitamente as duas.
 
 Os arquivos dos jogos estão na raiz: `apostas_100_jogos_vies_*.csv/.txt`.
 
 ---
 
-## 📄 Entregáveis do pipeline (`results/`)
+## 📄 Entregáveis do pipeline (`results/`, 15 arquivos)
 
 | Arquivo | Conteúdo |
 |---|---|
 | `comparacao_modalidades.csv` | Tabela completa 6–20 dezenas |
 | `comparacao_estrategias.csv` | 6 estratégias em igualdade de condições |
+| `valor_esperado_por_modalidade.csv` | *(novo)* EV e retorno por tamanho de aposta |
+| `regras_premiacao.csv` | *(novo)* Estruturas de repartição (atual x anterior) |
+| `retorno_empirico_por_ano.csv` | *(novo)* Prêmios pagos ÷ arrecadação, ano a ano |
+| `popularidade_por_faixa.csv` | *(novo)* Evidência do efeito aniversário |
+| `rodas_garantia_4se6.csv` | *(novo)* Rodas verificadas de 9 a 15 dezenas |
+| `testes_aleatoriedade.json` | *(novo)* Bateria completa com p-valores calibrados |
+| `auditoria_epocas_preco.csv` | *(novo)* Preços inferidos dos dados vs. oficial |
+| `mega_da_virada_historico.csv` | *(novo)* 18 edições da Virada |
 | `apostas_geradas.csv` | Carteira da estratégia recomendada |
 | `simulacao_monte_carlo_carteiras.csv` | Resultados dos ≥100 mil sorteios |
 | `recibos_bolao_caixa.csv` | Plano de recibos compatível com regras CAIXA |
@@ -210,18 +309,27 @@ Os arquivos dos jogos estão na raiz: `apostas_100_jogos_vies_*.csv/.txt`.
 
 ## 🛠️ Stack
 
-`Python 3.10+` · `Streamlit` · `Plotly` · `Pandas`/`NumPy` · `SciPy` · `ReportLab` · `Requests` · `pytest`
+`Python 3.10+` · `Streamlit` · `Plotly` · `Pandas`/`NumPy` · `SciPy` · `ReportLab` ·
+`Requests` · `pytest`
 
-## 📜 Fontes de dados
+## 📜 Fontes de dados e normas
 
-- **CAIXA — Loterias** (API oficial `servicebus2.caixa.gov.br/portaldeloterias`)
-- **Arquivo Mega** (histórico consolidado 1–3099)
-- **LotoGestão — Dados Abertos**
-- **IA da Loteria** (frequências pós-3099)
+- **CAIXA — API oficial** `servicebus2.caixa.gov.br/portaldeloterias` (conferência e atualização)
+- **Arquivo Mega** — base consolidada com dezenas, ganhadores e prêmios das 3 faixas, arrecadação e ordem de sorteio (`data/raw/`)
+- **Manual de Produtos Loterias CAIXA v18** (Circular 1.093/2025) — regras de repartição vigentes
+- **Portaria SEAE 43/2009**, **Portaria ME 8.061/2019**, comunicados de reajuste de 2019 e 2025
 - Pesquisa prévia auditada em `pesquisa_previa_mega_sena_2026.md` (SHA-256 registrado)
+- Literatura científica completa em `docs/PESQUISA_LITERATURA.md` (18 fontes)
 
 ## ⚖️ Limitações conhecidas
 
 - Análise **descritiva, não preditiva** — atrasos e frequências não aumentam chances futuras
-- Base histórica vai até o concurso 3099; Mega da Virada (3100) ainda não ocorreu
+- O modelo de popularidade tem R² = 0,42: a maior parte da variação do número de
+  ganhadores é ruído; os coeficientes são estáveis, mas a previsão individual é imprecisa
+- A contagem oficial de ganhadores de quadra é sistematicamente ~1,5× o esperado por
+  `N·p4` (compatível com cotas de bolão contadas como acertadores); isso é absorvido
+  pelo intercepto e não afeta os coeficientes relativos
+- O multiplicador de rateio é calibrado na faixa da quadra e assumido igual nas outras
+  faixas (mesmo mecanismo de divisão de pote)
+- Base vai até o concurso 3099; Mega da Virada (3100) ainda não ocorreu
 - Regras do Bolão CAIXA podem mudar — o código valida e sinaliza via coluna `alertas`
